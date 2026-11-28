@@ -1,0 +1,43 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files (NEVER commit secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Temporary extracted design working folders & large source PDF (>50MB)
+/extracted_assets/
+/mockup_pages/
+/revised_mockup_pages/
+/revised_extracted_assets/
+/revised_highres/
+/page_1_preview.png
+/The Art Edit Design & Layout.pdf
