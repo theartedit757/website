@@ -17,13 +17,17 @@ import {
   Database,
   Menu,
   X,
+  Home,
+  FileText,
 } from 'lucide-react';
 
 const sidebarLinks = [
   { label: 'Overview', href: '/admin', icon: LayoutDashboard },
+  { label: 'Home & Pre-Home', href: '/admin/home-content', icon: Home },
   { label: 'Artworks', href: '/admin/artworks', icon: Palette },
   { label: 'Artists', href: '/admin/artists', icon: Users },
   { label: 'Exhibitions', href: '/admin/exhibitions', icon: Calendar },
+  { label: 'Catalogues', href: '/admin/catalogues', icon: FileText },
   { label: 'Journal / Blog', href: '/admin/blogs', icon: BookOpen },
   { label: 'Inquiries', href: '/admin/inquiries', icon: MessageSquare },
   { label: 'Subscribers', href: '/admin/subscribers', icon: Mail },
@@ -154,7 +158,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             className="flex items-center gap-2 text-[#D9BFA8] hover:text-[#F6E9DC] transition-colors py-1.5"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            <span>View Public Gallery</span>
+            <span>View Pre-Home</span>
+          </Link>
+          <Link
+            href="/home"
+            target="_blank"
+            className="flex items-center gap-2 text-[#D9BFA8] hover:text-[#F6E9DC] transition-colors py-1.5"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>View Home Page</span>
           </Link>
           <button
             onClick={handleLogout}

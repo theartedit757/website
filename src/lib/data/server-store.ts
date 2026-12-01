@@ -6,7 +6,10 @@ import {
   initialExhibitions,
   initialBlogs,
   initialCatalogue,
+  initialCatalogues,
   initialSiteSettings,
+  initialPreHomeConfig,
+  initialHomePageConfig,
 } from './store';
 import type {
   Artwork,
@@ -17,6 +20,8 @@ import type {
   Inquiry,
   Subscriber,
   SiteSettings,
+  PreHomeConfig,
+  HomePageConfig,
 } from '@/types/database';
 
 // Server-side fallback state (used only if Supabase SQL schema hasn't been executed yet)
@@ -24,6 +29,7 @@ let fallbackArtworks: Artwork[] = [...initialArtworks];
 let fallbackArtists: Artist[] = [...initialArtists];
 let fallbackExhibitions: Exhibition[] = [...initialExhibitions];
 let fallbackBlogs: Blog[] = [...initialBlogs];
+let fallbackCatalogues: Catalogue[] = [...initialCatalogues];
 let fallbackInquiries: Inquiry[] = [
   {
     id: '1',
@@ -41,6 +47,8 @@ let fallbackSubscribers: Subscriber[] = [
   { id: '2', email: 'patron@delhicollects.in', subscribed_at: new Date().toISOString() },
 ];
 let fallbackSettings: SiteSettings = { ...initialSiteSettings };
+let fallbackPreHome: PreHomeConfig = { ...initialPreHomeConfig };
+let fallbackHomePage: HomePageConfig = { ...initialHomePageConfig };
 
 export async function dbCheckTablesReady(): Promise<boolean> {
   const supabase = await getServerSupabase();
@@ -305,4 +313,119 @@ export async function serverUpdateSiteSettings(settings: SiteSettings): Promise<
   }
   fallbackSettings = { ...settings };
   return fallbackSettings;
+}
+
+// =============================================================================
+// CATALOGUES
+// =============================================================================
+export async function serverGetCatalogues(
+  includeInactive = false
+): Promise<{ data: Catalogue[]; source: 'supabase' | 'fallback' }> {
+  const client = includeInactive ? getAdminSupabase() : await getServerSupabase();
+  if (client) {
+    let query = client.from('catalogues').select('*').order('year', { ascending: false });
+    if (!includeInactive) {
+      query = query.eq('is_active', true);
+    }
+    const { data, error } = await query;
+    if (!error && data && data.length > 0) {
+      return { data: data as Catalogue[], source: 'supabase' };
+    }
+  }
+  const items = includeInactive
+    ? fallbackCatalogues
+    : fallbackCatalogues.filter((c) => c.is_active);
+  return { data: items, source: 'fallback' };
+}
+
+export async function serverUpsertCatalogue(catalogue: Catalogue): Promise<Catalogue> {
+  const admin = getAdminSupabase();
+  if (admin) {
+    if (catalogue.is_featured) {
+      await admin.from('catalogues').update({ is_featured: false }).neq('id', catalogue.id);
+    }
+    const { data, error } = await admin.from('catalogues').upsert(catalogue).select().single();
+    if (!error && data) return data as Catalogue;
+    // Fallback if optional columns (slug, is_featured) are not in older Supabase schema
+    const { slug: _slug, is_featured: _feat, ...baseCatalogue } = catalogue;
+    const retry = await admin.from('catalogues').upsert(baseCatalogue).select().single();
+    if (!retry.error && retry.data) {
+      return { ...(retry.data as Catalogue), slug: catalogue.slug, is_featured: catalogue.is_featured };
+    }
+  }
+  if (catalogue.is_featured) {
+    fallbackCatalogues = fallbackCatalogues.map((c) => ({
+      ...c,
+      is_featured: c.id === catalogue.id,
+    }));
+  }
+  const idx = fallbackCatalogues.findIndex((c) => c.id === catalogue.id);
+  if (idx >= 0) fallbackCatalogues[idx] = catalogue;
+  else fallbackCatalogues.unshift(catalogue);
+  return catalogue;
+}
+
+export async function serverDeleteCatalogue(id: string): Promise<void> {
+  const admin = getAdminSupabase();
+  if (admin) {
+    await admin.from('catalogues').delete().eq('id', id);
+  }
+  fallbackCatalogues = fallbackCatalogues.filter((c) => c.id !== id);
+}
+
+// =============================================================================
+// PRE-HOME PAGE & HOME PAGE CMS CONFIG (Stored in site_settings keys)
+// =============================================================================
+export async function serverGetPreHomeConfig(): Promise<PreHomeConfig> {
+  const supabase = await getServerSupabase();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'pre_home')
+      .single();
+    if (!error && data?.value) {
+      return { ...initialPreHomeConfig, ...(data.value as Partial<PreHomeConfig>) };
+    }
+  }
+  return fallbackPreHome;
+}
+
+export async function serverUpdatePreHomeConfig(config: PreHomeConfig): Promise<PreHomeConfig> {
+  const admin = getAdminSupabase();
+  if (admin) {
+    const { error } = await admin
+      .from('site_settings')
+      .upsert({ key: 'pre_home', value: config }, { onConflict: 'key' });
+    if (!error) return config;
+  }
+  fallbackPreHome = { ...config };
+  return fallbackPreHome;
+}
+
+export async function serverGetHomePageConfig(): Promise<HomePageConfig> {
+  const supabase = await getServerSupabase();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'home_page')
+      .single();
+    if (!error && data?.value) {
+      return { ...initialHomePageConfig, ...(data.value as Partial<HomePageConfig>) };
+    }
+  }
+  return fallbackHomePage;
+}
+
+export async function serverUpdateHomePageConfig(config: HomePageConfig): Promise<HomePageConfig> {
+  const admin = getAdminSupabase();
+  if (admin) {
+    const { error } = await admin
+      .from('site_settings')
+      .upsert({ key: 'home_page', value: config }, { onConflict: 'key' });
+    if (!error) return config;
+  }
+  fallbackHomePage = { ...config };
+  return fallbackHomePage;
 }

@@ -7,9 +7,11 @@ import { Search, Menu, X } from 'lucide-react';
 import SearchModal from '@/components/ui/SearchModal';
 
 const navItems = [
+  { label: 'Home', href: '/home' },
   { label: 'Artworks', href: '/artworks' },
   { label: 'Artists', href: '/artists' },
   { label: 'Exhibitions', href: '/exhibitions' },
+  { label: 'Catalogues', href: '/catalogues' },
   { label: 'About', href: '/about' },
   { label: 'Journal', href: '/journal' },
   { label: 'Contact', href: '/contact' },
@@ -20,9 +22,8 @@ export default function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Hide public header inside admin portal
-  const isAdmin = pathname.startsWith('/admin');
-  if (isAdmin) {
+  // Hide public header on Pre-Home entry screen and inside admin portal
+  if (pathname === '/' || pathname === '/pre-home' || pathname.startsWith('/admin')) {
     return null;
   }
 
@@ -30,26 +31,35 @@ export default function Header() {
     <>
       <header className="sticky top-0 z-40 w-full bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#242321]/10 transition-all">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          {/* Brand Logo with clean typography */}
+          {/* Brand Logo matching PDF geometric mark + typography */}
           <Link
-            href="/"
-            className="group flex items-center gap-2 font-serif text-2xl tracking-[0.2em] text-[#242321] hover:text-[#B88B4A] transition-colors"
+            href="/home"
+            className="group flex items-center gap-3 font-serif text-xl sm:text-2xl tracking-[0.2em] text-[#242321] hover:text-[#B88B4A] transition-colors"
           >
+            <svg
+              viewBox="0 0 32 24"
+              className="w-7 h-5 text-[#242321]/75 group-hover:text-[#B88B4A] transition-colors flex-shrink-0"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M2 2h12v20H2V2zm26 10c0 5.523-4.477 10-10 10V2c5.523 0 10 4.477 10 10z" opacity="0.35" />
+            </svg>
             <span>THE ART EDIT</span>
           </Link>
 
           {/* Desktop Navigation matching revised deck */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden lg:flex items-center space-x-7">
             {navItems.map((item) => {
               const isActive =
                 pathname === item.href ||
                 (item.href !== '/' && pathname.startsWith(item.href)) ||
+                (item.href === '/catalogues' && pathname.startsWith('/catalogue')) ||
                 (item.href === '/journal' && pathname.startsWith('/blog'));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative text-xs uppercase tracking-[0.18em] py-1 transition-colors ${
+                  className={`relative text-[11px] uppercase tracking-[0.18em] py-1 transition-colors ${
                     isActive
                       ? 'text-[#242321] font-bold'
                       : 'text-[#242321]/75 hover:text-[#B88B4A]'
@@ -77,7 +87,7 @@ export default function Header() {
             {/* Mobile Menu Toggle */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-[#242321]/80 hover:text-[#B88B4A] transition-colors"
+              className="lg:hidden p-2 text-[#242321]/80 hover:text-[#B88B4A] transition-colors"
               aria-label="Toggle Navigation"
             >
               {isMobileMenuOpen ? (
@@ -91,7 +101,7 @@ export default function Header() {
 
         {/* Mobile Navigation Drawer */}
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-[#FAF9F6] border-b border-[#242321]/15 px-6 py-6 space-y-4 animate-fadeIn">
+          <div className="lg:hidden bg-[#FAF9F6] border-b border-[#242321]/15 px-6 py-6 space-y-4 animate-fadeIn">
             <nav className="flex flex-col space-y-3">
               {navItems.map((item) => {
                 const isActive = pathname === item.href;

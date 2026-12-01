@@ -12,9 +12,8 @@ export default function Footer() {
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Don't render public footer in admin portal
-  const isAdmin = pathname.startsWith('/admin');
-  if (isAdmin) {
+  // Don't render public footer on Pre-Home entry screen or in admin portal
+  if (pathname === '/' || pathname === '/pre-home' || pathname.startsWith('/admin')) {
     return null;
   }
 
@@ -75,7 +74,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
         {/* Brand Column */}
         <div className="space-y-4">
-          <Link href="/" className="font-serif text-2xl tracking-[0.2em] block text-[#FAF9F6]">
+          <Link href="/home" className="font-serif text-2xl tracking-[0.2em] block text-[#FAF9F6]">
             THE ART EDIT
           </Link>
           <p className="font-editorial italic text-sm text-[#B88B4A]">
@@ -137,8 +136,8 @@ export default function Footer() {
           </h4>
           <ul className="space-y-2 text-xs uppercase tracking-wider text-[#FAF9F6]/75">
             <li>
-              <Link href="/catalogue" className="hover:text-white transition-colors">
-                6 Realms Catalogue
+              <Link href="/catalogues" className="hover:text-white transition-colors">
+                Catalogues
               </Link>
             </li>
             <li>

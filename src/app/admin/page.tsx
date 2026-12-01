@@ -14,6 +14,8 @@ import {
   TrendingUp,
   Database,
   ExternalLink,
+  FileText,
+  Home,
 } from 'lucide-react';
 import {
   fetchArtworks,
@@ -22,25 +24,28 @@ import {
   fetchBlogs,
   fetchInquiries,
   fetchSubscribers,
+  fetchCatalogues,
 } from '@/lib/data/store';
-import { Artwork, Artist, Exhibition, Blog, Inquiry, Subscriber } from '@/types/database';
+import { Artwork, Artist, Exhibition, Blog, Inquiry, Subscriber, Catalogue } from '@/types/database';
 
 export default function AdminDashboardPage() {
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [artists, setArtists] = useState<Artist[]>([]);
   const [exhibitions, setExhibitions] = useState<Exhibition[]>([]);
   const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [catalogues, setCatalogues] = useState<Catalogue[]>([]);
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
-      const [art, artst, exh, blg, inq, sub] = await Promise.all([
+      const [art, artst, exh, blg, cat, inq, sub] = await Promise.all([
         fetchArtworks(),
         fetchArtists(),
         fetchExhibitions(),
         fetchBlogs(),
+        fetchCatalogues(true),
         fetchInquiries(),
         fetchSubscribers(),
       ]);
@@ -48,6 +53,7 @@ export default function AdminDashboardPage() {
       setArtists(artst);
       setExhibitions(exh);
       setBlogs(blg);
+      setCatalogues(cat);
       setInquiries(inq);
       setSubscribers(sub);
       setLoading(false);
@@ -59,6 +65,7 @@ export default function AdminDashboardPage() {
     { label: 'Total Artworks', value: artworks.length, href: '/admin/artworks', icon: Palette },
     { label: 'Featured Artists', value: artists.length, href: '/admin/artists', icon: Users },
     { label: 'Exhibitions', value: exhibitions.length, href: '/admin/exhibitions', icon: Calendar },
+    { label: 'Catalogues', value: catalogues.length, href: '/admin/catalogues', icon: FileText },
     { label: 'Journal Articles', value: blogs.length, href: '/admin/blogs', icon: BookOpen },
     { label: 'Inquiries Received', value: inquiries.length, href: '/admin/inquiries', icon: MessageSquare },
     { label: 'Newsletter Subscribers', value: subscribers.length, href: '/admin/subscribers', icon: Mail },
@@ -75,7 +82,14 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/home-content"
+            className="px-4 py-2.5 text-xs border border-[#D9BFA8]/30 hover:border-[#D9BFA8] text-[#D9BFA8] flex items-center gap-1.5 transition-colors"
+          >
+            <Home className="w-3.5 h-3.5" />
+            <span>Home &amp; Pre-Home</span>
+          </Link>
           <Link
             href="/admin/artworks"
             className="btn-gallery-primary bg-[#604028] hover:bg-[#4E331F] text-[#F6E9DC] px-4 py-2.5 text-xs flex items-center gap-1.5"
@@ -84,7 +98,7 @@ export default function AdminDashboardPage() {
             <span>Add Artwork</span>
           </Link>
           <Link
-            href="/"
+            href="/home"
             target="_blank"
             className="px-4 py-2.5 text-xs border border-[#F6E9DC]/20 hover:border-[#F6E9DC] text-[#F6E9DC] flex items-center gap-1.5 transition-colors"
           >

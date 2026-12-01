@@ -136,10 +136,12 @@ CREATE TRIGGER trg_blogs_updated_at
 CREATE TABLE IF NOT EXISTS public.catalogues (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     title TEXT NOT NULL,
+    slug TEXT UNIQUE,
     description TEXT NOT NULL,
     year TEXT DEFAULT '2025',
     pdf_url TEXT NOT NULL,
     cover_image TEXT NOT NULL,
+    is_featured BOOLEAN DEFAULT false,
     is_active BOOLEAN DEFAULT true,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
@@ -596,17 +598,49 @@ VALUES
 )
 ON CONFLICT (slug) DO NOTHING;
 
-INSERT INTO public.catalogues (title, description, year, pdf_url, cover_image, is_active)
+INSERT INTO public.catalogues (title, slug, description, year, pdf_url, cover_image, is_featured, is_active)
 VALUES
 (
-    '6 Realms Catalogue 2025',
+    '6 Realms',
+    '6-realms-2025',
     'A celebration of contemporary art, 6 Realms brings together six distinguished artists in a vibrant exploration of optimism, warmth, and joy.',
     '2025',
-    'https://lhfxdmimkiwlczcuzrhw.supabase.co/storage/v1/object/public/gallery-docs/6-Realms-Catalogue-2025.pdf',
-    'https://lhfxdmimkiwlczcuzrhw.supabase.co/storage/v1/object/public/gallery-media/catalogue-6realms-book.png',
+    '/The Art Edit Revised Design 2-1.pdf',
+    '/images/catalogue-6realms-book.png',
+    true,
+    true
+),
+(
+    'In Harmony',
+    'in-harmony-2024',
+    'An archival monograph documenting dialogues between contemporary narrative painters and sculptural form.',
+    '2024',
+    '/The Art Edit Revised Design 2-1.pdf',
+    '/images/artwork-6realms-grid.png',
+    false,
+    true
+),
+(
+    'Layers',
+    'layers-2023',
+    'A study of materiality, cast bronze, carved stone, and spatial stillness across contemporary Indian sculpture.',
+    '2023',
+    '/The Art Edit Revised Design 2-1.pdf',
+    '/images/catalogue-layers-2023.jpg',
+    false,
+    true
+),
+(
+    'Traditions Reimagined',
+    'traditions-reimagined-2022',
+    'Tracing how timeless mineral pigments and architectural abstraction carry heritage forward into modern practice.',
+    '2022',
+    '/The Art Edit Revised Design 2-1.pdf',
+    '/images/artwork-untitled-01.png',
+    false,
     true
 )
-ON CONFLICT DO NOTHING;
+ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO public.site_settings (key, value)
 VALUES
@@ -623,6 +657,35 @@ VALUES
         "stat_artworks": "500+",
         "stat_artists": "50+",
         "stat_visitors": "100K+"
+    }'::jsonb
+),
+(
+    'pre_home',
+    '{
+        "enabled": true,
+        "quote": "Art is a conversation without words.",
+        "cta_text": "VIEW WEBSITE",
+        "cta_link": "/home",
+        "background_image": "/images/pre-home-artwork.jpg"
+    }'::jsonb
+),
+(
+    'home_page',
+    '{
+        "hero_heading": "Art.\nIn Conversation\nWith Time.",
+        "hero_subheading": "a space to discover",
+        "hero_cta_text": "EXPLORE ARTWORKS",
+        "hero_cta_link": "/artworks",
+        "hero_image": "/images/home-hero-gallery.jpg",
+        "exhibition_eyebrow": "UPCOMING EXHIBITION",
+        "exhibition_script": "art that connects",
+        "digital_catalogue_title": "Digital Catalogue",
+        "digital_catalogue_description": "Explore our curated collection of works and exhibitions.",
+        "digital_catalogue_cta": "VIEW CATALOGUE",
+        "visit_title": "Visit Our Gallery",
+        "visit_subtitle": "Experience art in person.",
+        "visit_cta": "GET IN TOUCH",
+        "visit_image": "/images/home-visit-gallery.jpg"
     }'::jsonb
 )
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
