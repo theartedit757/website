@@ -24,6 +24,36 @@ let fallbackArtworks: Artwork[] = [...initialArtworks];
 let fallbackArtists: Artist[] = [...initialArtists];
 let fallbackExhibitions: Exhibition[] = [...initialExhibitions];
 let fallbackBlogs: Blog[] = [...initialBlogs];
+let fallbackCatalogues: Catalogue[] = [
+  { ...initialCatalogue },
+  {
+    id: '2',
+    title: 'In Harmony',
+    description: 'An archival retrospective uniting modern masters with emerging voices in a celebration of lyrical balance.',
+    year: '2024',
+    pdf_url: '/The Art Edit Revised Design 2-1.pdf',
+    cover_image: '/images/exhibition-fragments-room.png',
+    is_active: true,
+  },
+  {
+    id: '3',
+    title: 'Layers',
+    description: 'Exploring materiality, surface tension, and textural depth across contemporary Indian abstraction.',
+    year: '2023',
+    pdf_url: '/The Art Edit Revised Design 2-1.pdf',
+    cover_image: '/images/artwork-timeless-expression.png',
+    is_active: true,
+  },
+  {
+    id: '4',
+    title: 'Traditions Reimagined',
+    description: 'A dialogue between heritage craft idioms and modern sculptural and painterly vocabularies.',
+    year: '2022',
+    pdf_url: '/The Art Edit Revised Design 2-1.pdf',
+    cover_image: '/images/artwork-silent-bloom.png',
+    is_active: true,
+  },
+];
 let fallbackInquiries: Inquiry[] = [
   {
     id: '1',
@@ -192,6 +222,47 @@ export async function serverUpsertBlog(blog: Blog): Promise<Blog> {
   if (idx >= 0) fallbackBlogs[idx] = blog;
   else fallbackBlogs.unshift(blog);
   return blog;
+}
+
+// =============================================================================
+// CATALOGUES
+// =============================================================================
+export async function serverGetCatalogues(
+  includeInactive = false
+): Promise<{ data: Catalogue[]; source: 'supabase' | 'fallback' }> {
+  const client = includeInactive ? getAdminSupabase() || (await getServerSupabase()) : await getServerSupabase();
+  if (client) {
+    let query = client.from('catalogues').select('*').order('year', { ascending: false }).order('created_at', { ascending: false });
+    if (!includeInactive) {
+      query = query.eq('is_active', true);
+    }
+    const { data, error } = await query;
+    if (!error && data && data.length > 0) {
+      return { data: data as Catalogue[], source: 'supabase' };
+    }
+  }
+  const filtered = includeInactive ? fallbackCatalogues : fallbackCatalogues.filter((c) => c.is_active);
+  return { data: filtered, source: 'fallback' };
+}
+
+export async function serverUpsertCatalogue(catalogue: Catalogue): Promise<Catalogue> {
+  const admin = getAdminSupabase();
+  if (admin) {
+    const { data, error } = await admin.from('catalogues').upsert(catalogue).select().single();
+    if (!error && data) return data as Catalogue;
+  }
+  const idx = fallbackCatalogues.findIndex((c) => c.id === catalogue.id);
+  if (idx >= 0) fallbackCatalogues[idx] = catalogue;
+  else fallbackCatalogues.unshift(catalogue);
+  return catalogue;
+}
+
+export async function serverDeleteCatalogue(id: string): Promise<void> {
+  const admin = getAdminSupabase();
+  if (admin) {
+    await admin.from('catalogues').delete().eq('id', id);
+  }
+  fallbackCatalogues = fallbackCatalogues.filter((c) => c.id !== id);
 }
 
 // =============================================================================

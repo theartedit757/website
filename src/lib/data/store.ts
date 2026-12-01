@@ -105,7 +105,8 @@ export const initialArtworks: Artwork[] = [
     id: '1',
     title: 'Untitled 01',
     slug: 'untitled-01',
-    artist_name: 'Rohan Kapoor',
+    artist_id: '00000000-0000-0000-0000-000000000001',
+    artist_name: 'Kapil Anant',
     category: 'Paintings',
     medium: 'Oil and raw pigment on Belgian linen',
     dimensions: '48 x 60 inches',
@@ -121,6 +122,7 @@ export const initialArtworks: Artwork[] = [
     id: '2',
     title: 'Blue Cityscape',
     slug: 'blue-cityscape',
+    artist_id: '00000000-0000-0000-0000-000000000004',
     artist_name: 'Madan Pawar',
     category: 'Paintings',
     medium: 'Acrylic and mineral pigments on canvas',
@@ -137,6 +139,7 @@ export const initialArtworks: Artwork[] = [
     id: '3',
     title: 'Rhythms of Angels',
     slug: 'rhythms-of-angels',
+    artist_id: '00000000-0000-0000-0000-000000000005',
     artist_name: 'Suparna Mondal',
     category: 'Contemporary',
     medium: 'Mixed media with impasto knife work',
@@ -153,6 +156,7 @@ export const initialArtworks: Artwork[] = [
     id: '4',
     title: 'Summer Flower',
     slug: 'summer-flower',
+    artist_id: '00000000-0000-0000-0000-000000000002',
     artist_name: 'Amit Lodh',
     category: 'Paintings',
     medium: 'Oil and sand on canvas',
@@ -169,6 +173,7 @@ export const initialArtworks: Artwork[] = [
     id: '5',
     title: 'The Lost Light',
     slug: 'the-lost-light',
+    artist_id: '00000000-0000-0000-0000-000000000004',
     artist_name: 'Madan Pawar',
     category: 'Paintings',
     medium: 'Oil and charcoal on wood panel',
@@ -185,6 +190,7 @@ export const initialArtworks: Artwork[] = [
     id: '6',
     title: 'In Between',
     slug: 'in-between',
+    artist_id: '00000000-0000-0000-0000-000000000004',
     artist_name: 'Madan Pawar',
     category: 'Mixed Media',
     medium: 'Venetian plaster, raw pigments, and oil',
@@ -201,7 +207,8 @@ export const initialArtworks: Artwork[] = [
     id: '7',
     title: 'Zifiaan',
     slug: 'zifiaan',
-    artist_name: 'Minesh Mehta',
+    artist_id: '00000000-0000-0000-0000-000000000006',
+    artist_name: 'Tirthraj Zala',
     category: 'Contemporary',
     medium: 'Mixed media on Belgian canvas',
     dimensions: '48 x 48 inches',
@@ -217,6 +224,7 @@ export const initialArtworks: Artwork[] = [
     id: '8',
     title: 'Fragments',
     slug: 'fragments',
+    artist_id: '00000000-0000-0000-0000-000000000003',
     artist_name: 'Aparajita Kohli',
     category: 'Installations',
     medium: 'Suspended canvas panels and metallic wire',
@@ -513,6 +521,41 @@ export async function saveBlog(blog: Blog): Promise<Blog> {
     return data.blog;
   }
   throw new Error('Failed to save article');
+}
+
+export async function fetchCatalogues(includeInactive = false): Promise<Catalogue[]> {
+  try {
+    const url = includeInactive ? '/api/catalogues?all=true' : '/api/catalogues';
+    const res = await fetch(url, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      return data.catalogues || [mockCatalogue];
+    }
+  } catch {}
+  return [mockCatalogue];
+}
+
+export async function saveCatalogue(catalogue: Catalogue): Promise<Catalogue> {
+  const res = await fetch('/api/catalogues', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(catalogue),
+  });
+  if (res.ok) {
+    const data = await res.json();
+    return data.catalogue;
+  }
+  const err = await res.json().catch(() => ({}));
+  throw new Error(err.error || 'Failed to save catalogue');
+}
+
+export async function removeCatalogue(id: string): Promise<void> {
+  const res = await fetch(`/api/catalogues?id=${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    throw new Error('Failed to delete catalogue');
+  }
 }
 
 export async function submitInquiry(

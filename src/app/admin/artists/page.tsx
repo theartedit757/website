@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Plus, Edit2, Trash2, X } from 'lucide-react';
-import { fetchArtists, saveArtist } from '@/lib/data/store';
+import { Plus, Edit2, Trash2, X, Upload } from 'lucide-react';
+import { fetchArtists, saveArtist, uploadMediaFile } from '@/lib/data/store';
 import { Artist } from '@/types/database';
 
 export default function AdminArtistsPage() {
@@ -18,6 +18,21 @@ export default function AdminArtistsPage() {
   const [education, setEducation] = useState('');
   const [style, setStyle] = useState('');
   const [quote, setQuote] = useState('');
+  const [uploading, setUploading] = useState(false);
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadMediaFile(file, 'artist', 'gallery-media');
+      setPhotoUrl(url);
+    } catch {
+      alert('Failed to upload image. Ensure you are logged in.');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const loadData = async () => {
     const list = await fetchArtists();
@@ -56,7 +71,7 @@ export default function AdminArtistsPage() {
     e.preventDefault();
     const slug = editingArtist?.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const newArtist: Artist = {
-      id: editingArtist?.id || `artist-${Date.now()}`,
+      id: editingArtist?.id || crypto.randomUUID(),
       name,
       slug,
       title,
@@ -191,13 +206,20 @@ export default function AdminArtistsPage() {
               </div>
 
               <div>
-                <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">Portrait / Studio Image URL</label>
-                <input
-                  type="text"
-                  value={photoUrl}
-                  onChange={(e) => setPhotoUrl(e.target.value)}
-                  className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
-                />
+                <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">Portrait / Studio Image (Upload or URL)</label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={photoUrl}
+                    onChange={(e) => setPhotoUrl(e.target.value)}
+                    className="flex-1 bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
+                  />
+                  <label className="cursor-pointer px-4 py-2 bg-[#604028] hover:bg-[#4E331F] text-[#F6E9DC] flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploading ? 'Uploading...' : 'Upload'}</span>
+                    <input type="file" accept="image/*" onChange={handlePhotoUpload} disabled={uploading} className="hidden" />
+                  </label>
+                </div>
               </div>
 
               <div>

@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Plus, Edit2, X, BookOpen, Clock } from 'lucide-react';
-import { fetchBlogs, saveBlog } from '@/lib/data/store';
+import { Plus, Edit2, X, BookOpen, Clock, Upload } from 'lucide-react';
+import { fetchBlogs, saveBlog, uploadMediaFile } from '@/lib/data/store';
 import { Blog } from '@/types/database';
 
 export default function AdminBlogsPage() {
@@ -20,6 +20,21 @@ export default function AdminBlogsPage() {
   const [excerpt, setExcerpt] = useState('');
   const [content, setContent] = useState('');
   const [isPublished, setIsPublished] = useState(true);
+  const [uploading, setUploading] = useState(false);
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadMediaFile(file, 'blog', 'gallery-media');
+      setCoverImage(url);
+    } catch {
+      alert('Failed to upload image. Ensure you are logged in.');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const loadData = async () => {
     const list = await fetchBlogs();
@@ -62,7 +77,7 @@ export default function AdminBlogsPage() {
     e.preventDefault();
     const slug = editingBlog?.slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const newBlog: Blog = {
-      id: editingBlog?.id || `blog-${Date.now()}`,
+      id: editingBlog?.id || crypto.randomUUID(),
       title,
       slug,
       category,
@@ -209,13 +224,20 @@ export default function AdminBlogsPage() {
               </div>
 
               <div>
-                <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">Cover Image URL</label>
-                <input
-                  type="text"
-                  value={coverImage}
-                  onChange={(e) => setCoverImage(e.target.value)}
-                  className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
-                />
+                <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">Cover Image (Upload or URL)</label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={coverImage}
+                    onChange={(e) => setCoverImage(e.target.value)}
+                    className="flex-1 bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
+                  />
+                  <label className="cursor-pointer px-4 py-2 bg-[#604028] hover:bg-[#4E331F] text-[#F6E9DC] flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploading ? 'Uploading...' : 'Upload'}</span>
+                    <input type="file" accept="image/*" onChange={handleCoverUpload} disabled={uploading} className="hidden" />
+                  </label>
+                </div>
               </div>
 
               <div>

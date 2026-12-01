@@ -1,20 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, CheckCircle, Instagram, Facebook, Linkedin, Youtube } from 'lucide-react';
-import { addSubscriber } from '@/lib/data/store';
+import { addSubscriber, fetchSiteSettings, initialSiteSettings } from '@/lib/data/store';
+import type { SiteSettings } from '@/types/database';
 
 export default function Footer() {
   const pathname = usePathname();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [settings, setSettings] = useState<SiteSettings>(initialSiteSettings);
 
-  // Don't render public footer in admin portal
-  const isAdmin = pathname.startsWith('/admin');
-  if (isAdmin) {
+  useEffect(() => {
+    if (pathname === '/' || pathname.startsWith('/admin')) return;
+    fetchSiteSettings().then(setSettings).catch(() => {});
+  }, [pathname]);
+
+  // Don't render public footer on Pre-Home page (/) or in admin portal
+  if (pathname === '/' || pathname.startsWith('/admin')) {
     return null;
   }
 
@@ -75,11 +81,11 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
         {/* Brand Column */}
         <div className="space-y-4">
-          <Link href="/" className="font-serif text-2xl tracking-[0.2em] block text-[#FAF9F6]">
-            THE ART EDIT
+          <Link href="/home" className="font-serif text-2xl tracking-[0.2em] block text-[#FAF9F6]">
+            {settings.site_title}
           </Link>
           <p className="font-editorial italic text-sm text-[#B88B4A]">
-            Art. Culture. Community.
+            {settings.tagline}
           </p>
           <p className="text-xs text-[#FAF9F6]/50 leading-relaxed font-light">
             Pursuing an authentic discourse of aesthetic dialogues across the historical timeline
@@ -160,10 +166,10 @@ export default function Footer() {
             Visiting
           </h4>
           <p className="text-xs text-[#FAF9F6]/70 leading-relaxed font-light">
-            12, Museum Road, New Delhi – 110001
+            {settings.address}
           </p>
           <p className="text-xs text-[#FAF9F6]/50">
-            Hours: 10 AM – 7 PM (Tue – Sun)
+            Hours: {settings.timings}
           </p>
           <p className="text-xs text-[#B88B4A]">
             <Link href="/contact" className="underline underline-offset-4 hover:text-white">

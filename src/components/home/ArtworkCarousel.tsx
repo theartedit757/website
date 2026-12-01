@@ -4,77 +4,32 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import type { Artwork } from '@/types/database';
+import { initialArtworks } from '@/lib/data/store';
 
-interface Slide {
-  id: string;
-  title: string;
-  artist: string;
-  year: string;
-  image: string;
-  slug: string;
+interface ArtworkCarouselProps {
+  artworks?: Artwork[];
 }
 
-const slides: Slide[] = [
-  {
-    id: '1',
-    title: 'Untitled 01',
-    artist: 'Rohan Kapoor',
-    year: '2025',
-    image: '/images/artwork-untitled-01.png',
-    slug: 'untitled-01',
-  },
-  {
-    id: '2',
-    title: 'Blue Cityscape',
-    artist: 'Madan Pawar',
-    year: '2025',
-    image: '/images/artwork-blue-cityscape.png',
-    slug: 'blue-cityscape',
-  },
-  {
-    id: '3',
-    title: 'Rhythms of Angels',
-    artist: 'Suparna Mondal',
-    year: '2025',
-    image: '/images/artwork-rhythms-of-angels.png',
-    slug: 'rhythms-of-angels',
-  },
-  {
-    id: '4',
-    title: 'Summer Flower',
-    artist: 'Amit Lodh',
-    year: '2025',
-    image: '/images/artwork-summer-flower.png',
-    slug: 'summer-flower',
-  },
-  {
-    id: '5',
-    title: 'The Silent Bloom',
-    artist: 'Aarushi Mehta',
-    year: '2025',
-    image: '/images/artwork-silent-bloom.png',
-    slug: 'the-silent-bloom',
-  },
-];
-
-export default function ArtworkCarousel() {
+export default function ArtworkCarousel({ artworks }: ArtworkCarouselProps) {
+  const sourceList = (artworks && artworks.length > 0 ? artworks : initialArtworks).slice(0, 6);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || sourceList.length === 0) return;
     const interval = setInterval(() => {
-      setCurrentIdx((prev) => (prev + 1) % slides.length);
+      setCurrentIdx((prev) => (prev + 1) % sourceList.length);
     }, 4500);
     return () => clearInterval(interval);
-  }, [isPaused]);
+  }, [isPaused, sourceList.length]);
 
   const prevSlide = () => {
-    setCurrentIdx((prev) => (prev - 1 + slides.length) % slides.length);
+    setCurrentIdx((prev) => (prev - 1 + sourceList.length) % sourceList.length);
   };
 
   const nextSlide = () => {
-    setCurrentIdx((prev) => (prev + 1) % slides.length);
+    setCurrentIdx((prev) => (prev + 1) % sourceList.length);
   };
 
   return (
@@ -84,7 +39,7 @@ export default function ArtworkCarousel() {
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Slides */}
-      {slides.map((slide, idx) => {
+      {sourceList.map((slide, idx) => {
         const isActive = idx === currentIdx;
         return (
           <div
@@ -94,7 +49,7 @@ export default function ArtworkCarousel() {
             }`}
           >
             <Image
-              src={slide.image}
+              src={slide.image_url}
               alt={slide.title}
               fill
               priority={idx === 0}
@@ -102,10 +57,8 @@ export default function ArtworkCarousel() {
                 isActive ? 'scale-105' : 'scale-100'
               }`}
             />
-            {/* Elegant cinematic vignette */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#1A130E] via-black/20 to-black/30" />
 
-            {/* Artwork details caption overlay */}
             <div className="absolute bottom-8 left-6 sm:left-12 max-w-xl text-[#FAF9F6] space-y-2 z-20">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#D8D0C6] font-medium bg-[#242321]/60 px-2.5 py-1 backdrop-blur-sm">
                 Moving Artwork Collection
@@ -114,7 +67,7 @@ export default function ArtworkCarousel() {
                 {slide.title}
               </h2>
               <p className="font-editorial italic text-lg sm:text-xl text-[#F0EAE1]/90">
-                by {slide.artist} • {slide.year}
+                by {slide.artist_name} • {slide.year || '2025'}
               </p>
               <div className="pt-2">
                 <Link
@@ -149,7 +102,7 @@ export default function ArtworkCarousel() {
 
       {/* Progress Indicators */}
       <div className="absolute bottom-6 right-6 sm:right-12 z-20 flex items-center gap-2">
-        {slides.map((_, idx) => (
+        {sourceList.map((_, idx) => (
           <button
             key={idx}
             onClick={() => setCurrentIdx(idx)}

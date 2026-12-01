@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Plus, Edit2, Trash2, Check, X, Sparkles, Upload } from 'lucide-react';
-import { fetchArtworks, saveArtwork, removeArtwork, fetchArtists, uploadMediaFile } from '@/lib/data/store';
+import { fetchArtworks, saveArtwork, removeArtwork, fetchArtists, saveArtist, uploadMediaFile } from '@/lib/data/store';
 import { Artwork, Artist, ArtworkCategory } from '@/types/database';
 
 export default function AdminArtworksPage() {
@@ -14,7 +14,12 @@ export default function AdminArtworksPage() {
 
   // Form states
   const [title, setTitle] = useState('');
+  const [artistId, setArtistId] = useState('');
   const [artistName, setArtistName] = useState('');
+  const [isCreatingNewArtist, setIsCreatingNewArtist] = useState(false);
+  const [newArtistName, setNewArtistName] = useState('');
+  const [newArtistTitle, setNewArtistTitle] = useState('Contemporary Artist');
+  const [newArtistBio, setNewArtistBio] = useState('');
   const [category, setCategory] = useState<ArtworkCategory>('Paintings');
   const [medium, setMedium] = useState('');
   const [dimensions, setDimensions] = useState('');
@@ -53,7 +58,12 @@ export default function AdminArtworksPage() {
   const openCreateModal = () => {
     setEditingArtwork(null);
     setTitle('');
-    setArtistName(artists[0]?.name || 'Aarushi Mehta');
+    setArtistId(artists[0]?.id || '');
+    setArtistName(artists[0]?.name || 'Kapil Anant');
+    setIsCreatingNewArtist(false);
+    setNewArtistName('');
+    setNewArtistTitle('Contemporary Artist');
+    setNewArtistBio('');
     setCategory('Paintings');
     setMedium('');
     setDimensions('');
@@ -69,7 +79,12 @@ export default function AdminArtworksPage() {
   const openEditModal = (art: Artwork) => {
     setEditingArtwork(art);
     setTitle(art.title);
+    const matched = artists.find(
+      (a) => a.id === art.artist_id || a.name.toLowerCase() === art.artist_name.toLowerCase()
+    );
+    setArtistId(art.artist_id || matched?.id || '');
     setArtistName(art.artist_name);
+    setIsCreatingNewArtist(false);
     setCategory(art.category);
     setMedium(art.medium || '');
     setDimensions(art.dimensions || '');
@@ -84,12 +99,40 @@ export default function AdminArtworksPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const slug = editingArtwork?.slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+    let finalArtistId = artistId;
+    let finalArtistName = artistName;
+
+    // If user chose to add a brand-new artist alongside this artwork
+    if (isCreatingNewArtist && newArtistName.trim()) {
+      const artistSlug = newArtistName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+      const createdArtist = await saveArtist({
+        id: crypto.randomUUID(),
+        name: newArtistName.trim(),
+        slug: artistSlug,
+        title: newArtistTitle.trim() || 'Contemporary Artist',
+        bio:
+          newArtistBio.trim() ||
+          `${newArtistName.trim()} is a featured contemporary artist represented by THE ART EDIT.`,
+        photo_url: imageUrl,
+        is_featured: true,
+      });
+      finalArtistId = createdArtist.id;
+      finalArtistName = createdArtist.name;
+    }
+
+    const slug =
+      editingArtwork?.slug ||
+      title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const newArt: Artwork = {
-      id: editingArtwork?.id || `art-${Date.now()}`,
+      id: editingArtwork?.id || crypto.randomUUID(),
       title,
       slug,
-      artist_name: artistName,
+      artist_id: finalArtistId || undefined,
+      artist_name: finalArtistName,
       category,
       medium,
       dimensions,
@@ -240,20 +283,65 @@ export default function AdminArtworksPage() {
                 </div>
 
                 <div>
-                  <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">
-                    Artist *
-                  </label>
-                  <select
-                    value={artistName}
-                    onChange={(e) => setArtistName(e.target.value)}
-                    className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8] cursor-pointer"
-                  >
-                    {artists.map((a) => (
-                      <option key={a.id} value={a.name}>
-                        {a.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block uppercase tracking-wider text-[#D9BFA8]">
+                      Artist *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setIsCreatingNewArtist(!isCreatingNewArtist)}
+                      className="text-[10px] uppercase tracking-wider text-amber-300 hover:underline"
+                    >
+                      {isCreatingNewArtist ? 'Select Existing Artist' : '+ Add New Artist'}
+                    </button>
+                  </div>
+
+                  {!isCreatingNewArtist ? (
+                    <select
+                      value={artistId || artistName}
+                      onChange={(e) => {
+                        const selected = artists.find(
+                          (a) => a.id === e.target.value || a.name === e.target.value
+                        );
+                        if (selected) {
+                          setArtistId(selected.id);
+                          setArtistName(selected.name);
+                        }
+                      }}
+                      className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8] cursor-pointer"
+                    >
+                      {artists.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className="space-y-2 p-3 bg-[#1A130E] border border-[#D9BFA8]/30">
+                      <input
+                        type="text"
+                        required
+                        placeholder="New Artist Name *"
+                        value={newArtistName}
+                        onChange={(e) => setNewArtistName(e.target.value)}
+                        className="w-full bg-[#271D15] border border-[#F6E9DC]/20 px-2.5 py-1.5 text-[#F6E9DC] outline-none"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Title (e.g. Contemporary Painter)"
+                        value={newArtistTitle}
+                        onChange={(e) => setNewArtistTitle(e.target.value)}
+                        className="w-full bg-[#271D15] border border-[#F6E9DC]/20 px-2.5 py-1.5 text-[#F6E9DC] outline-none"
+                      />
+                      <textarea
+                        rows={2}
+                        placeholder="Short Artist Bio"
+                        value={newArtistBio}
+                        onChange={(e) => setNewArtistBio(e.target.value)}
+                        className="w-full bg-[#271D15] border border-[#F6E9DC]/20 px-2.5 py-1.5 text-[#F6E9DC] outline-none"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -264,11 +352,14 @@ export default function AdminArtworksPage() {
                   </label>
                   <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value as any)}
+                    onChange={(e) => setCategory(e.target.value as ArtworkCategory)}
                     className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8] cursor-pointer"
                   >
                     <option value="Paintings">Paintings</option>
                     <option value="Sculptures">Sculptures</option>
+                    <option value="Installations">Installations</option>
+                    <option value="Drawings">Drawings</option>
+                    <option value="Photography">Photography</option>
                     <option value="Mixed Media">Mixed Media</option>
                     <option value="Contemporary">Contemporary</option>
                   </select>
