@@ -22,7 +22,7 @@ export default function Header() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Hide public header on Pre-Home entry screen and inside admin portal
+  // Hide public header on Pre-Home entry screen and inside Admin CMS
   if (pathname === '/' || pathname === '/pre-home' || pathname.startsWith('/admin')) {
     return null;
   }
@@ -30,39 +30,35 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#242321]/10 transition-all">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          {/* Brand Logo matching PDF geometric mark + typography */}
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+          {/* Brand Logo in crisp bordered box matching design */}
           <Link
             href="/home"
-            className="group flex items-center gap-3 font-serif text-xl sm:text-2xl tracking-[0.2em] text-[#242321] hover:text-[#B88B4A] transition-colors"
+            className="group inline-flex items-center gap-2.5 border border-[#242321]/80 px-3.5 py-1.5 font-serif text-lg sm:text-xl tracking-[0.2em] text-[#242321] hover:border-[#B88B4A] hover:text-[#B88B4A] transition-colors flex-shrink-0"
           >
-            <svg
-              viewBox="0 0 32 24"
-              className="w-7 h-5 text-[#242321]/75 group-hover:text-[#B88B4A] transition-colors flex-shrink-0"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M2 2h12v20H2V2zm26 10c0 5.523-4.477 10-10 10V2c5.523 0 10 4.477 10 10z" opacity="0.35" />
-            </svg>
+            <span className="inline-flex items-center gap-0.5 opacity-60">
+              <span className="w-1.5 h-3.5 bg-[#D8D0C6] rounded-r-full" />
+              <span className="w-1.5 h-3.5 bg-[#D8D0C6] rounded-l-full" />
+            </span>
             <span>THE ART EDIT</span>
           </Link>
 
-          {/* Desktop Navigation matching revised deck */}
-          <nav className="hidden lg:flex items-center space-x-7">
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center space-x-6 xl:space-x-7">
             {navItems.map((item) => {
               const isActive =
                 pathname === item.href ||
-                (item.href !== '/' && pathname.startsWith(item.href)) ||
+                (item.href !== '/home' && pathname.startsWith(item.href)) ||
                 (item.href === '/catalogues' && pathname.startsWith('/catalogue')) ||
                 (item.href === '/journal' && pathname.startsWith('/blog'));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative text-[11px] uppercase tracking-[0.18em] py-1 transition-colors ${
+                  className={`relative text-[11px] uppercase tracking-[0.16em] py-1 transition-colors whitespace-nowrap ${
                     isActive
                       ? 'text-[#242321] font-bold'
-                      : 'text-[#242321]/75 hover:text-[#B88B4A]'
+                      : 'text-[#242321]/70 hover:text-[#B88B4A]'
                   }`}
                 >
                   {item.label}
@@ -75,7 +71,7 @@ export default function Header() {
           </nav>
 
           {/* Action Icons */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
             <button
               onClick={() => setIsSearchOpen(true)}
               className="p-2 text-[#242321]/80 hover:text-[#B88B4A] transition-colors"
@@ -104,7 +100,9 @@ export default function Header() {
           <div className="lg:hidden bg-[#FAF9F6] border-b border-[#242321]/15 px-6 py-6 space-y-4 animate-fadeIn">
             <nav className="flex flex-col space-y-3">
               {navItems.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive =
+                  pathname === item.href ||
+                  (item.href === '/catalogues' && pathname.startsWith('/catalogue'));
                 return (
                   <Link
                     key={item.href}
@@ -119,15 +117,6 @@ export default function Header() {
                 );
               })}
             </nav>
-            <div className="pt-2">
-              <Link
-                href="/catalogue"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="text-xs uppercase tracking-wider text-[#242321] underline underline-offset-4"
-              >
-                Digital Catalogue
-              </Link>
-            </div>
           </div>
         )}
       </header>

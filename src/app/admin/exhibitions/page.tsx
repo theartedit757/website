@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Plus, Edit2, X, Calendar, MapPin } from 'lucide-react';
-import { fetchExhibitions, saveExhibition } from '@/lib/data/store';
+import { Plus, Edit2, X, Calendar, MapPin, Upload } from 'lucide-react';
+import { fetchExhibitions, saveExhibition, uploadMediaFile } from '@/lib/data/store';
 import { Exhibition } from '@/types/database';
 
 export default function AdminExhibitionsPage() {
@@ -20,6 +20,21 @@ export default function AdminExhibitionsPage() {
   const [description, setDescription] = useState('');
   const [bannerImage, setBannerImage] = useState('/images/exhibition-fragments-room.png');
   const [curatorNote, setCuratorNote] = useState('');
+  const [uploading, setUploading] = useState(false);
+
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadMediaFile(file, 'exhibition', 'gallery-media');
+      setBannerImage(url);
+    } catch {
+      alert('Failed to upload image. Ensure you are logged in.');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const loadData = async () => {
     const list = await fetchExhibitions();
@@ -62,7 +77,7 @@ export default function AdminExhibitionsPage() {
     e.preventDefault();
     const slug = editingExhibition?.slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const newExhibition: Exhibition = {
-      id: editingExhibition?.id || `exh-${Date.now()}`,
+      id: editingExhibition?.id || crypto.randomUUID(),
       title,
       slug,
       status,
@@ -234,13 +249,20 @@ export default function AdminExhibitionsPage() {
               </div>
 
               <div>
-                <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">Banner Image URL</label>
-                <input
-                  type="text"
-                  value={bannerImage}
-                  onChange={(e) => setBannerImage(e.target.value)}
-                  className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
-                />
+                <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">Banner Image (Upload or URL)</label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={bannerImage}
+                    onChange={(e) => setBannerImage(e.target.value)}
+                    className="flex-1 bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
+                  />
+                  <label className="cursor-pointer px-4 py-2 bg-[#604028] hover:bg-[#4E331F] text-[#F6E9DC] flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploading ? 'Uploading...' : 'Upload'}</span>
+                    <input type="file" accept="image/*" onChange={handleBannerUpload} disabled={uploading} className="hidden" />
+                  </label>
+                </div>
               </div>
 
               <div>

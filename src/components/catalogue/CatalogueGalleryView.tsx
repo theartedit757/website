@@ -2,11 +2,19 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Download, ArrowRight, X, BookOpen } from 'lucide-react';
+import { Download, ArrowRight, X, BookOpen, ExternalLink } from 'lucide-react';
 import type { Catalogue } from '@/types/database';
 
 interface CatalogueGalleryViewProps {
   catalogues: Catalogue[];
+}
+
+function getDownloadFilename(cat: Catalogue): string {
+  const slug = cat.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+  return `${slug || 'catalogue'}-${cat.year || 'archive'}.pdf`;
 }
 
 export default function CatalogueGalleryView({ catalogues }: CatalogueGalleryViewProps) {
@@ -14,6 +22,32 @@ export default function CatalogueGalleryView({ catalogues }: CatalogueGalleryVie
 
   const featuredCatalogue =
     catalogues.find((c) => c.is_featured) || catalogues[0] || null;
+
+  const handleDownloadPdf = async (cat: Catalogue) => {
+    const filename = getDownloadFilename(cat);
+    try {
+      const res = await fetch(cat.pdf_url);
+      if (!res.ok) throw new Error('Fetch failed');
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      const a = document.createElement('a');
+      a.href = cat.pdf_url;
+      a.download = filename;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  };
 
   return (
     <div className="w-full min-h-screen bg-[#FAF9F6] text-[#242321]">
@@ -94,14 +128,14 @@ export default function CatalogueGalleryView({ catalogues }: CatalogueGalleryVie
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
 
-                <a
-                  href={featuredCatalogue.pdf_url}
-                  download={`${featuredCatalogue.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`}
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPdf(featuredCatalogue)}
                   className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#242321] font-semibold border-b border-[#242321]/40 pb-1.5 hover:border-[#242321] transition-colors"
                 >
                   <span>Download PDF</span>
                   <Download className="w-3.5 h-3.5" />
-                </a>
+                </button>
               </div>
             </div>
           </div>
@@ -154,72 +188,59 @@ export default function CatalogueGalleryView({ catalogues }: CatalogueGalleryVie
         </div>
       </section>
 
-      {/* 4. CATALOGUE PREVIEW MODAL (Matching PDF Page 11 Catalogue Preview) */}
+      {/* 4. CATALOGUE PREVIEW & PDF VIEWER MODAL (Matching PDF Page 11) */}
       {previewCatalogue && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm">
-          <div className="w-full max-w-4xl bg-[#FAF9F6] text-[#242321] border border-[#242321]/15 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-5xl h-[88vh] bg-[#FAF9F6] text-[#242321] border border-[#242321]/20 shadow-2xl overflow-hidden flex flex-col">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 bg-[#F0EAE1] border-b border-[#242321]/10">
               <div className="flex items-center gap-2.5">
                 <BookOpen className="w-4 h-4 text-[#604028]" />
-                <span className="text-xs uppercase tracking-[0.2em] font-semibold">
-                  Catalogue Preview • {previewCatalogue.year}
-                </span>
+                <div>
+                  <h3 className="font-serif text-lg sm:text-xl text-[#242321] leading-tight">
+                    {previewCatalogue.title}
+                  </h3>
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#B88B4A] font-semibold">
+                    Digital Catalogue • {previewCatalogue.year}
+                  </p>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setPreviewCatalogue(null)}
-                className="p-1.5 text-[#242321]/60 hover:text-[#242321] transition-colors"
-                aria-label="Close catalogue preview"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPdf(previewCatalogue)}
+                  className="bg-[#242321] hover:bg-[#1A130E] text-[#FAF9F6] px-4 py-2 text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Download PDF</span>
+                </button>
+                <a
+                  href={previewCatalogue.pdf_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-[#242321]/30 hover:border-[#242321] text-[#242321] px-3 py-2 text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Open Tab</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewCatalogue(null)}
+                  className="p-1.5 text-[#242321]/60 hover:text-[#242321] transition-colors"
+                  aria-label="Close catalogue preview"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
-            {/* Modal Body */}
-            <div className="p-6 sm:p-8 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              <div className="md:col-span-5">
-                <div className="relative aspect-[4/5] w-full max-w-xs mx-auto bg-[#F0EAE1] shadow-xl overflow-hidden">
-                  <Image
-                    src={previewCatalogue.cover_image}
-                    alt={previewCatalogue.title}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-
-              <div className="md:col-span-7 space-y-5">
-                <span className="text-[10px] uppercase tracking-[0.25em] text-[#B88B4A] font-semibold block">
-                  Archival Edition • {previewCatalogue.year}
-                </span>
-                <h3 className="font-serif text-3xl sm:text-4xl text-[#242321]">
-                  {previewCatalogue.title} Catalogue {previewCatalogue.year}
-                </h3>
-                <p className="text-sm text-[#242321]/80 leading-relaxed font-light">
-                  {previewCatalogue.description}
-                </p>
-
-                <div className="pt-3 flex flex-wrap items-center gap-4">
-                  <a
-                    href={previewCatalogue.pdf_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 bg-[#242321] hover:bg-[#1A130E] text-[#FAF9F6] px-6 py-3 text-xs uppercase tracking-[0.2em] font-medium transition-colors"
-                  >
-                    <span>View Online</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                  <a
-                    href={previewCatalogue.pdf_url}
-                    download={`${previewCatalogue.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`}
-                    className="inline-flex items-center gap-2 border border-[#242321] text-[#242321] hover:bg-[#242321] hover:text-[#FAF9F6] px-6 py-3 text-xs uppercase tracking-[0.2em] font-medium transition-colors"
-                  >
-                    <span>Download PDF</span>
-                    <Download className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </div>
+            {/* Embedded PDF Reader */}
+            <div className="flex-1 bg-neutral-200 relative">
+              <iframe
+                src={previewCatalogue.pdf_url}
+                title={previewCatalogue.title}
+                className="w-full h-full border-0"
+              />
             </div>
           </div>
         </div>

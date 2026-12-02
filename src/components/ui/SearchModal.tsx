@@ -4,7 +4,17 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Search, X, ArrowRight } from 'lucide-react';
-import { initialArtworks, initialArtists, initialBlogs, initialExhibitions } from '@/lib/data/store';
+import {
+  fetchArtworks,
+  fetchArtists,
+  fetchBlogs,
+  fetchExhibitions,
+  initialArtworks,
+  initialArtists,
+  initialBlogs,
+  initialExhibitions,
+} from '@/lib/data/store';
+import type { Artwork, Artist, Blog, Exhibition } from '@/types/database';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -13,6 +23,22 @@ interface SearchModalProps {
 
 export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [query, setQuery] = useState('');
+  const [artworks, setArtworks] = useState<Artwork[]>(initialArtworks);
+  const [artists, setArtists] = useState<Artist[]>(initialArtists);
+  const [blogs, setBlogs] = useState<Blog[]>(initialBlogs);
+  const [exhibitions, setExhibitions] = useState<Exhibition[]>(initialExhibitions);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    Promise.all([fetchArtworks(), fetchArtists(), fetchBlogs(), fetchExhibitions()])
+      .then(([arts, artsts, blgs, exhs]) => {
+        if (arts.length) setArtworks(arts);
+        if (artsts.length) setArtists(artsts);
+        if (blgs.length) setBlogs(blgs);
+        if (exhs.length) setExhibitions(exhs);
+      })
+      .catch(() => {});
+  }, [isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -32,7 +58,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const q = query.toLowerCase().trim();
 
   const filteredArtworks = q
-    ? initialArtworks.filter(
+    ? artworks.filter(
         (a) =>
           a.title.toLowerCase().includes(q) ||
           a.artist_name.toLowerCase().includes(q) ||
@@ -41,15 +67,15 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     : [];
 
   const filteredArtists = q
-    ? initialArtists.filter((a) => a.name.toLowerCase().includes(q) || a.style?.toLowerCase().includes(q))
+    ? artists.filter((a) => a.name.toLowerCase().includes(q) || a.style?.toLowerCase().includes(q))
     : [];
 
   const filteredBlogs = q
-    ? initialBlogs.filter((b) => b.title.toLowerCase().includes(q) || b.category.toLowerCase().includes(q))
+    ? blogs.filter((b) => b.title.toLowerCase().includes(q) || b.category.toLowerCase().includes(q))
     : [];
 
   const filteredExhibitions = q
-    ? initialExhibitions.filter((e) => e.title.toLowerCase().includes(q) || e.description.toLowerCase().includes(q))
+    ? exhibitions.filter((e) => e.title.toLowerCase().includes(q) || e.description.toLowerCase().includes(q))
     : [];
 
   const hasResults =
@@ -86,7 +112,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             <div className="text-center py-8 text-[#271D15]/50">
               <p className="text-sm tracking-widest uppercase">Popular Curations</p>
               <div className="flex flex-wrap justify-center gap-2 mt-3">
-                {['The Silent Bloom', 'Aarushi Mehta', 'Fragments of Joy', 'Urban Solitude', 'Abstract Art'].map((tag) => (
+                {['Untitled 01', 'Kapil Anant', '6 Realms', 'Blue Cityscape', 'Abstraction'].map((tag) => (
                   <button
                     key={tag}
                     onClick={() => setQuery(tag)}
@@ -161,6 +187,31 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 </div>
               )}
 
+              {filteredExhibitions.length > 0 && (
+                <div>
+                  <h4 className="text-xs uppercase tracking-widest text-[#604028] font-semibold mb-3">
+                    Exhibitions ({filteredExhibitions.length})
+                  </h4>
+                  <div className="space-y-2">
+                    {filteredExhibitions.map((exh) => (
+                      <Link
+                        key={exh.id}
+                        href="/exhibitions"
+                        onClick={onClose}
+                        className="block p-2 hover:bg-[#E8D0C0]/40 transition-colors group"
+                      >
+                        <p className="text-xs uppercase tracking-widest text-[#604028]">
+                          {exh.date_start} – {exh.date_end}
+                        </p>
+                        <p className="font-serif text-base text-[#271D15] group-hover:text-[#604028]">
+                          {exh.title}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {filteredBlogs.length > 0 && (
                 <div>
                   <h4 className="text-xs uppercase tracking-widest text-[#604028] font-semibold mb-3">
@@ -170,7 +221,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                     {filteredBlogs.map((b) => (
                       <Link
                         key={b.id}
-                        href={`/blog/${b.slug}`}
+                        href={`/journal/${b.slug}`}
                         onClick={onClose}
                         className="block p-2 hover:bg-[#E8D0C0]/40 transition-colors group"
                       >

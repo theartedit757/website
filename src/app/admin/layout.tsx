@@ -8,6 +8,7 @@ import {
   Users,
   Calendar,
   BookOpen,
+  FileText,
   MessageSquare,
   Mail,
   Settings,
@@ -18,7 +19,6 @@ import {
   Menu,
   X,
   Home,
-  FileText,
 } from 'lucide-react';
 
 const sidebarLinks = [

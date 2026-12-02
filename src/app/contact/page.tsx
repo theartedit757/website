@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import Image from 'next/image';
-import { MapPin, Clock, Mail, Phone, Send, CheckCircle, ArrowRight } from 'lucide-react';
-import { submitInquiry } from '@/lib/data/store';
+import React, { useState, useEffect } from 'react';
+import { MapPin, Mail, Phone, CheckCircle, ArrowRight } from 'lucide-react';
+import { submitInquiry, fetchSiteSettings, initialSiteSettings } from '@/lib/data/store';
+import type { SiteSettings } from '@/types/database';
 
 export default function ContactPage() {
   const [name, setName] = useState('');
@@ -12,6 +12,11 @@ export default function ContactPage() {
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [settings, setSettings] = useState<SiteSettings>(initialSiteSettings);
+
+  useEffect(() => {
+    fetchSiteSettings().then(setSettings).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,10 +60,10 @@ export default function ContactPage() {
                 Gallery Address
               </span>
               <p className="font-serif text-xl text-[#242321]">
-                12, Museum Road, New Delhi – 110001
+                {settings.address}
               </p>
               <p className="text-xs text-[#242321]/60 font-light">
-                Gallery Hours: 10 AM – 7 PM (Tuesday to Sunday, Closed Mondays)
+                Gallery Hours: {settings.timings}
               </p>
             </div>
 
@@ -68,8 +73,8 @@ export default function ContactPage() {
                 Contact Number
               </span>
               <p className="font-serif text-xl text-[#242321]">
-                <a href="tel:+911124668676" className="hover:text-[#B88B4A] transition-colors">
-                  +91 11 2466 8676
+                <a href={`tel:${settings.phone.replace(/\s+/g, '')}`} className="hover:text-[#B88B4A] transition-colors">
+                  {settings.phone}
                 </a>
               </p>
               <p className="text-xs text-[#242321]/60">Mobile / WhatsApp: +91 98211 14725</p>
@@ -81,8 +86,8 @@ export default function ContactPage() {
                 Email
               </span>
               <p className="font-serif text-xl text-[#242321]">
-                <a href="mailto:hello@artsoulgallery.com" className="hover:text-[#B88B4A] transition-colors">
-                  hello@artsoulgallery.com
+                <a href={`mailto:${settings.email}`} className="hover:text-[#B88B4A] transition-colors">
+                  {settings.email}
                 </a>
               </p>
             </div>

@@ -1,16 +1,23 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, CheckCircle, Instagram, Facebook, Linkedin, Youtube } from 'lucide-react';
-import { addSubscriber } from '@/lib/data/store';
+import { addSubscriber, fetchSiteSettings, initialSiteSettings } from '@/lib/data/store';
+import type { SiteSettings } from '@/types/database';
 
 export default function Footer() {
   const pathname = usePathname();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [settings, setSettings] = useState<SiteSettings>(initialSiteSettings);
+
+  useEffect(() => {
+    if (pathname === '/' || pathname === '/pre-home' || pathname.startsWith('/admin')) return;
+    fetchSiteSettings().then(setSettings).catch(() => {});
+  }, [pathname]);
 
   // Don't render public footer on Pre-Home entry screen or in admin portal
   if (pathname === '/' || pathname === '/pre-home' || pathname.startsWith('/admin')) {
@@ -28,7 +35,7 @@ export default function Footer() {
 
   return (
     <footer className="w-full bg-[#242321] text-[#FAF9F6]">
-      {/* Newsletter Signup Banner matching revised deck */}
+      {/* Newsletter Signup Banner */}
       <div className="border-b border-[#FAF9F6]/10 py-16 px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-xl text-center md:text-left space-y-2">
@@ -75,10 +82,10 @@ export default function Footer() {
         {/* Brand Column */}
         <div className="space-y-4">
           <Link href="/home" className="font-serif text-2xl tracking-[0.2em] block text-[#FAF9F6]">
-            THE ART EDIT
+            {settings.site_title}
           </Link>
           <p className="font-editorial italic text-sm text-[#B88B4A]">
-            Art. Culture. Community.
+            {settings.tagline}
           </p>
           <p className="text-xs text-[#FAF9F6]/50 leading-relaxed font-light">
             Pursuing an authentic discourse of aesthetic dialogues across the historical timeline
@@ -142,7 +149,7 @@ export default function Footer() {
             </li>
             <li>
               <Link href="/journal" className="hover:text-white transition-colors">
-                Journal & Essays
+                Journal &amp; Essays
               </Link>
             </li>
             <li>
@@ -159,14 +166,14 @@ export default function Footer() {
             Visiting
           </h4>
           <p className="text-xs text-[#FAF9F6]/70 leading-relaxed font-light">
-            12, Museum Road, New Delhi – 110001
+            {settings.address}
           </p>
           <p className="text-xs text-[#FAF9F6]/50">
-            Hours: 10 AM – 7 PM (Tue – Sun)
+            Hours: {settings.timings}
           </p>
           <p className="text-xs text-[#B88B4A]">
             <Link href="/contact" className="underline underline-offset-4 hover:text-white">
-              Directions & Map →
+              Directions &amp; Map →
             </Link>
           </p>
         </div>
@@ -174,7 +181,7 @@ export default function Footer() {
 
       {/* Bottom Bar */}
       <div className="border-t border-[#FAF9F6]/10 py-6 px-6 text-xs text-[#FAF9F6]/40 flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto gap-4">
-        <p>© 2026 THE ART EDIT / Art & Soul Gallery. All rights reserved.</p>
+        <p>© 2026 THE ART EDIT / Art &amp; Soul Gallery. All rights reserved.</p>
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           className="hover:text-[#FAF9F6] transition-colors"

@@ -8,9 +8,9 @@ import {
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const all = searchParams.get('all') === 'true';
+  const includeAll = searchParams.get('all') === 'true';
 
-  if (all) {
+  if (includeAll) {
     const auth = await getAuthenticatedAdmin();
     const { data, source } = await serverGetCatalogues(auth.authenticated);
     return NextResponse.json({ catalogues: data, source });

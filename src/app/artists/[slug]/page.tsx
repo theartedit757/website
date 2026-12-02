@@ -24,6 +24,11 @@ export default async function ArtistProfilePage({ params }: PageProps) {
     serverGetArtworks(),
     serverGetArtists(),
   ]);
+  const artistWorks = allArtworks.filter(
+    (w) =>
+      (w.artist_id && w.artist_id === artist.id) ||
+      w.artist_name.toLowerCase().trim() === artist.name.toLowerCase().trim()
+  );
   const relatedArtists = allArtists.filter((a) => a.id !== artist.id).slice(0, 4);
 
   return (
@@ -76,27 +81,34 @@ export default async function ArtistProfilePage({ params }: PageProps) {
               </p>
             )}
 
-            {/* Selected Works 4-Square Grid matching Page 6 */}
+            {/* Selected Works by this Artist */}
             <div className="pt-4 border-t border-[#242321]/10">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs uppercase tracking-widest text-[#242321] font-semibold">
-                  Selected Works
+                  Selected Works ({artistWorks.length})
                 </span>
                 <Link href="/artworks" className="text-xs uppercase tracking-wider text-[#B88B4A] hover:underline">
-                  View All →
+                  View All Artworks →
                 </Link>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {allArtworks.slice(0, 4).map((work) => (
-                  <Link key={work.id} href={`/artworks/${work.slug}`} className="group block space-y-1.5">
-                    <div className="relative aspect-square w-full overflow-hidden bg-[#F0EAE1] art-card-shadow">
-                      <Image src={work.image_url} alt={work.title} fill className="object-cover group-hover:scale-105 transition-transform" />
-                    </div>
-                    <p className="font-serif text-xs text-[#242321] truncate">{work.title}</p>
-                  </Link>
-                ))}
-              </div>
+              {artistWorks.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {artistWorks.map((work) => (
+                    <Link key={work.id} href={`/artworks/${work.slug}`} className="group block space-y-1.5">
+                      <div className="relative aspect-square w-full overflow-hidden bg-[#F0EAE1] art-card-shadow">
+                        <Image src={work.image_url} alt={work.title} fill className="object-cover group-hover:scale-105 transition-transform" />
+                      </div>
+                      <p className="font-serif text-xs text-[#242321] truncate">{work.title}</p>
+                      <p className="text-[10px] text-[#242321]/55 truncate">{work.category}</p>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[#242321]/50 italic py-4">
+                  No artworks currently catalogued under {artist.name}.
+                </p>
+              )}
             </div>
           </div>
         </div>

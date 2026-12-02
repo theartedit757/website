@@ -61,7 +61,12 @@ export default function ArtworkCard({ artwork, aspect = 'portrait' }: ArtworkCar
             <h3 className="font-serif text-lg text-[#271D15] group-hover:text-[#604028] transition-colors leading-snug">
               <Link href={`/artworks/${artwork.slug}`}>{artwork.title}</Link>
             </h3>
-            <p className="text-xs text-[#271D15]/60 mt-0.5">{artwork.artist_name}</p>
+            <Link
+              href={`/artists/${artwork.artist_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`}
+              className="text-xs text-[#271D15]/60 hover:text-[#B88B4A] hover:underline mt-0.5 inline-block"
+            >
+              {artwork.artist_name}
+            </Link>
           </div>
 
           <div className="mt-3 flex items-center justify-between text-xs border-t border-[#604028]/10 pt-2.5">

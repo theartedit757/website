@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
-import { serverGetArtworkBySlug, serverGetArtworks } from '@/lib/data/server-store';
+import { serverGetArtworkBySlug, serverGetArtworks, serverGetArtists } from '@/lib/data/server-store';
 import EnquireButton from './EnquireButton';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,18 @@ export default async function ArtworkDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const { data: allArtworks } = await serverGetArtworks();
+  const [{ data: allArtworks }, { data: allArtists }] = await Promise.all([
+    serverGetArtworks(),
+    serverGetArtists(),
+  ]);
+  const linkedArtist = allArtists.find(
+    (a) =>
+      (artwork.artist_id && a.id === artwork.artist_id) ||
+      a.name.toLowerCase().trim() === artwork.artist_name.toLowerCase().trim()
+  );
+  const artistProfileUrl = linkedArtist
+    ? `/artists/${linkedArtist.slug}`
+    : `/artists/${artwork.artist_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`;
   const relatedArtworks = allArtworks
     .filter((a) => a.id !== artwork.id && (a.category === artwork.category || a.artist_name === artwork.artist_name))
     .slice(0, 3);
@@ -72,7 +83,7 @@ export default async function ArtworkDetailPage({ params }: PageProps) {
               {artwork.title}
             </h1>
             <p className="font-serif text-lg text-[#604028] italic mt-1">
-              by <Link href={`/artists`} className="hover:underline">{artwork.artist_name}</Link>
+              by <Link href={artistProfileUrl} className="hover:underline">{artwork.artist_name}</Link>
             </p>
           </div>
 
