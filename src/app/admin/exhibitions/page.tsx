@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Plus, Edit2, X, Calendar, MapPin, Upload } from 'lucide-react';
-import { fetchExhibitions, saveExhibition, uploadMediaFile } from '@/lib/data/store';
+import { Plus, Edit2, Trash2, X, Calendar, MapPin, Upload, Images, Loader2 } from 'lucide-react';
+import { fetchExhibitions, saveExhibition, removeExhibition, uploadMediaFile } from '@/lib/data/store';
 import { Exhibition } from '@/types/database';
 
 export default function AdminExhibitionsPage() {
@@ -19,8 +19,10 @@ export default function AdminExhibitionsPage() {
   const [location, setLocation] = useState('The Gallery, New Delhi');
   const [description, setDescription] = useState('');
   const [bannerImage, setBannerImage] = useState('/images/exhibition-fragments-room.png');
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [curatorNote, setCuratorNote] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [galleryUploadProgress, setGalleryUploadProgress] = useState<string | null>(null);
 
   const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -34,6 +36,33 @@ export default function AdminExhibitionsPage() {
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const uploadedUrls: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      setGalleryUploadProgress(`Uploading ${i + 1} / ${files.length}...`);
+      try {
+        const url = await uploadMediaFile(files[i], 'exhibition', 'gallery-media');
+        uploadedUrls.push(url);
+      } catch {
+        alert(`Failed to upload ${files[i].name}. Ensure you are logged in.`);
+        break;
+      }
+    }
+
+    if (uploadedUrls.length > 0) {
+      setGalleryImages((prev) => [...prev, ...uploadedUrls]);
+    }
+    setGalleryUploadProgress(null);
+    e.target.value = '';
+  };
+
+  const removeGalleryImage = (index: number) => {
+    setGalleryImages((prev) => prev.filter((_, idx) => idx !== index));
   };
 
   const loadData = async () => {
@@ -55,6 +84,7 @@ export default function AdminExhibitionsPage() {
     setLocation('The Gallery, New Delhi');
     setDescription('');
     setBannerImage('/images/exhibition-fragments-room.png');
+    setGalleryImages([]);
     setCuratorNote('');
     setIsModalOpen(true);
   };
@@ -69,6 +99,7 @@ export default function AdminExhibitionsPage() {
     setLocation(e.location);
     setDescription(e.description);
     setBannerImage(e.banner_image);
+    setGalleryImages(e.gallery_images || []);
     setCuratorNote(e.curator_note || '');
     setIsModalOpen(true);
   };
@@ -87,11 +118,22 @@ export default function AdminExhibitionsPage() {
       location,
       description,
       banner_image: bannerImage,
+      gallery_images: galleryImages,
       curator_note: curatorNote,
     };
     await saveExhibition(newExhibition);
     await loadData();
     setIsModalOpen(false);
+  };
+
+  const handleDelete = async (exh: Exhibition) => {
+    if (!confirm(`Delete exhibition "${exh.title}"?`)) return;
+    try {
+      await removeExhibition(exh.id);
+      await loadData();
+    } catch {
+      alert('Failed to delete exhibition. Ensure you are logged in.');
+    }
   };
 
   return (
@@ -134,6 +176,12 @@ export default function AdminExhibitionsPage() {
                 >
                   {exh.status}
                 </span>
+                {exh.gallery_images && exh.gallery_images.length > 0 && (
+                  <span className="absolute top-3 right-3 px-2.5 py-0.5 text-[10px] uppercase tracking-widest bg-[#1A130E]/85 text-[#F6E9DC] flex items-center gap-1">
+                    <Images className="w-3 h-3" />
+                    <span>{exh.gallery_images.length} Photos</span>
+                  </span>
+                )}
               </div>
 
               <div>
@@ -153,13 +201,20 @@ export default function AdminExhibitionsPage() {
               </p>
             </div>
 
-            <div className="pt-3 border-t border-[#F6E9DC]/10 flex justify-end">
+            <div className="pt-3 border-t border-[#F6E9DC]/10 flex justify-end gap-2">
               <button
                 onClick={() => openEditModal(exh)}
                 className="px-3 py-1.5 text-xs text-[#D9BFA8] hover:text-[#F6E9DC] border border-[#D9BFA8]/30 hover:border-[#D9BFA8] flex items-center gap-1"
               >
                 <Edit2 className="w-3.5 h-3.5" />
                 <span>Edit Exhibition</span>
+              </button>
+              <button
+                onClick={() => handleDelete(exh)}
+                className="px-3 py-1.5 text-xs text-rose-400 hover:text-rose-200 border border-rose-500/30 hover:border-rose-400 flex items-center gap-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
               </button>
             </div>
           </div>
@@ -263,6 +318,59 @@ export default function AdminExhibitionsPage() {
                     <input type="file" accept="image/*" onChange={handleBannerUpload} disabled={uploading} className="hidden" />
                   </label>
                 </div>
+              </div>
+
+              {/* Multi-Image Event Gallery Upload */}
+              <div className="p-4 bg-[#1A130E]/60 border border-[#F6E9DC]/10 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <label className="block uppercase tracking-wider text-[#D9BFA8]">
+                      Event Photo Gallery ({galleryImages.length} photos)
+                    </label>
+                    <p className="text-[11px] text-[#F6E9DC]/50 mt-0.5">
+                      Select multiple photos at once to build the exhibition gallery.
+                    </p>
+                  </div>
+                  <label className="cursor-pointer px-3 py-2 bg-[#604028] hover:bg-[#4E331F] text-[#F6E9DC] flex items-center gap-1.5 whitespace-nowrap">
+                    {galleryUploadProgress ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>{galleryUploadProgress}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Images className="w-3.5 h-3.5" />
+                        <span>Upload Photos</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleGalleryUpload}
+                      disabled={!!galleryUploadProgress}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {galleryImages.length > 0 && (
+                  <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 pt-2">
+                    {galleryImages.map((imgUrl, idx) => (
+                      <div key={idx} className="relative aspect-square bg-neutral-800 overflow-hidden group border border-[#F6E9DC]/15">
+                        <Image src={imgUrl} alt={`Gallery ${idx + 1}`} fill className="object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => removeGalleryImage(idx)}
+                          className="absolute top-1 right-1 bg-black/75 text-white p-0.5 rounded-full opacity-90 hover:bg-rose-600 transition-colors"
+                          aria-label="Remove photo"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>

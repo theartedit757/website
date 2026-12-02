@@ -52,6 +52,7 @@ export interface Exhibition {
   location: string;
   description: string;
   banner_image: string;
+  gallery_images?: string[];
   curator_note?: string;
   created_at?: string;
 }

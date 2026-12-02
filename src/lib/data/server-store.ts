@@ -57,6 +57,17 @@ export async function dbCheckTablesReady(): Promise<boolean> {
   return !error;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function normalizeUuid(id?: string): string {
+  return id && UUID_RE.test(id) ? id : crypto.randomUUID();
+}
+
+function isMissingTableError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === '42P01' || error.code === 'PGRST205';
+}
+
 // =============================================================================
 // ARTWORKS
 // =============================================================================
@@ -82,8 +93,17 @@ export async function serverGetArtworkBySlug(slug: string): Promise<Artwork | nu
 export async function serverUpsertArtwork(artwork: Artwork): Promise<Artwork> {
   const admin = getAdminSupabase();
   if (admin) {
-    const { data, error } = await admin.from('artworks').upsert(artwork).select().single();
+    const payload = {
+      ...artwork,
+      id: normalizeUuid(artwork.id),
+      artist_id: artwork.artist_id && UUID_RE.test(artwork.artist_id) ? artwork.artist_id : null,
+    };
+    const { data, error } = await admin.from('artworks').upsert(payload).select().single();
     if (!error && data) return data as Artwork;
+    if (error && !isMissingTableError(error)) {
+      console.error('[serverUpsertArtwork]', error);
+      throw new Error(error.message);
+    }
   }
   const idx = fallbackArtworks.findIndex((a) => a.id === artwork.id);
   if (idx >= 0) fallbackArtworks[idx] = artwork;
@@ -121,8 +141,13 @@ export async function serverGetArtistBySlug(slug: string): Promise<Artist | null
 export async function serverUpsertArtist(artist: Artist): Promise<Artist> {
   const admin = getAdminSupabase();
   if (admin) {
-    const { data, error } = await admin.from('artists').upsert(artist).select().single();
+    const payload = { ...artist, id: normalizeUuid(artist.id) };
+    const { data, error } = await admin.from('artists').upsert(payload).select().single();
     if (!error && data) return data as Artist;
+    if (error && !isMissingTableError(error)) {
+      console.error('[serverUpsertArtist]', error);
+      throw new Error(error.message);
+    }
   }
   const idx = fallbackArtists.findIndex((a) => a.id === artist.id);
   if (idx >= 0) fallbackArtists[idx] = artist;
@@ -158,13 +183,26 @@ export async function serverGetExhibitions(): Promise<{ data: Exhibition[]; sour
 export async function serverUpsertExhibition(exhibition: Exhibition): Promise<Exhibition> {
   const admin = getAdminSupabase();
   if (admin) {
-    const { data, error } = await admin.from('exhibitions').upsert(exhibition).select().single();
+    const payload = { ...exhibition, id: normalizeUuid(exhibition.id) };
+    const { data, error } = await admin.from('exhibitions').upsert(payload).select().single();
     if (!error && data) return data as Exhibition;
+    if (error && !isMissingTableError(error)) {
+      console.error('[serverUpsertExhibition]', error);
+      throw new Error(error.message);
+    }
   }
   const idx = fallbackExhibitions.findIndex((e) => e.id === exhibition.id);
   if (idx >= 0) fallbackExhibitions[idx] = exhibition;
   else fallbackExhibitions.unshift(exhibition);
   return exhibition;
+}
+
+export async function serverDeleteExhibition(id: string): Promise<void> {
+  const admin = getAdminSupabase();
+  if (admin) {
+    await admin.from('exhibitions').delete().eq('id', id);
+  }
+  fallbackExhibitions = fallbackExhibitions.filter((e) => e.id !== id);
 }
 
 // =============================================================================
@@ -193,8 +231,13 @@ export async function serverGetBlogBySlug(slug: string): Promise<Blog | null> {
 export async function serverUpsertBlog(blog: Blog): Promise<Blog> {
   const admin = getAdminSupabase();
   if (admin) {
-    const { data, error } = await admin.from('blogs').upsert(blog).select().single();
+    const payload = { ...blog, id: normalizeUuid(blog.id) };
+    const { data, error } = await admin.from('blogs').upsert(payload).select().single();
     if (!error && data) return data as Blog;
+    if (error && !isMissingTableError(error)) {
+      console.error('[serverUpsertBlog]', error);
+      throw new Error(error.message);
+    }
   }
   const idx = fallbackBlogs.findIndex((b) => b.id === blog.id);
   if (idx >= 0) fallbackBlogs[idx] = blog;
@@ -208,20 +251,24 @@ export async function serverUpsertBlog(blog: Blog): Promise<Blog> {
 export async function serverCreateInquiry(
   inquiry: Omit<Inquiry, 'id' | 'status' | 'created_at'>
 ): Promise<Inquiry> {
-  const supabase = await getServerSupabase();
-  if (supabase) {
-    const { data, error } = await supabase
+  const client = getAdminSupabase() || (await getServerSupabase());
+  if (client) {
+    const { data, error } = await client
       .from('inquiries')
       .insert({
         full_name: inquiry.full_name,
         email: inquiry.email,
         subject: inquiry.subject,
         message: inquiry.message,
-        artwork_id: inquiry.artwork_id || null,
+        artwork_id: inquiry.artwork_id && UUID_RE.test(inquiry.artwork_id) ? inquiry.artwork_id : null,
       })
       .select()
       .single();
     if (!error && data) return data as Inquiry;
+    if (error && !isMissingTableError(error)) {
+      console.error('[serverCreateInquiry]', error);
+      throw new Error(error.message);
+    }
   }
   const newItem: Inquiry = {
     ...inquiry,
@@ -260,10 +307,14 @@ export async function serverUpdateInquiryStatus(
 // SUBSCRIBERS (Public INSERT via Anon RLS, Admin SELECT via Service Role)
 // =============================================================================
 export async function serverAddSubscriber(email: string): Promise<boolean> {
-  const supabase = await getServerSupabase();
-  if (supabase) {
-    const { error } = await supabase.from('subscribers').insert({ email });
-    if (!error) return true;
+  const client = getAdminSupabase() || (await getServerSupabase());
+  if (client) {
+    const { error } = await client.from('subscribers').insert({ email });
+    if (!error || error.code === '23505') return true;
+    if (!isMissingTableError(error)) {
+      console.error('[serverAddSubscriber]', error);
+      return false;
+    }
   }
   if (!fallbackSubscribers.some((s) => s.email.toLowerCase() === email.toLowerCase())) {
     fallbackSubscribers.unshift({
@@ -321,7 +372,7 @@ export async function serverUpdateSiteSettings(settings: SiteSettings): Promise<
 export async function serverGetCatalogues(
   includeInactive = false
 ): Promise<{ data: Catalogue[]; source: 'supabase' | 'fallback' }> {
-  const client = includeInactive ? getAdminSupabase() : await getServerSupabase();
+  const client = includeInactive ? getAdminSupabase() || (await getServerSupabase()) : await getServerSupabase();
   if (client) {
     let query = client.from('catalogues').select('*').order('year', { ascending: false });
     if (!includeInactive) {
@@ -341,16 +392,21 @@ export async function serverGetCatalogues(
 export async function serverUpsertCatalogue(catalogue: Catalogue): Promise<Catalogue> {
   const admin = getAdminSupabase();
   if (admin) {
-    if (catalogue.is_featured) {
-      await admin.from('catalogues').update({ is_featured: false }).neq('id', catalogue.id);
+    const payload = { ...catalogue, id: normalizeUuid(catalogue.id) };
+    if (payload.is_featured && payload.id) {
+      await admin.from('catalogues').update({ is_featured: false }).neq('id', payload.id);
     }
-    const { data, error } = await admin.from('catalogues').upsert(catalogue).select().single();
+    const { data, error } = await admin.from('catalogues').upsert(payload).select().single();
     if (!error && data) return data as Catalogue;
-    // Fallback if optional columns (slug, is_featured) are not in older Supabase schema
-    const { slug: _slug, is_featured: _feat, ...baseCatalogue } = catalogue;
-    const retry = await admin.from('catalogues').upsert(baseCatalogue).select().single();
-    if (!retry.error && retry.data) {
-      return { ...(retry.data as Catalogue), slug: catalogue.slug, is_featured: catalogue.is_featured };
+    if (error && !isMissingTableError(error)) {
+      // Fallback if optional columns (slug, is_featured) are not in older Supabase schema
+      const { slug: _slug, is_featured: _feat, ...baseCatalogue } = payload;
+      const retry = await admin.from('catalogues').upsert(baseCatalogue).select().single();
+      if (!retry.error && retry.data) {
+        return { ...(retry.data as Catalogue), slug: catalogue.slug, is_featured: catalogue.is_featured };
+      }
+      console.error('[serverUpsertCatalogue]', error);
+      throw new Error(error.message);
     }
   }
   if (catalogue.is_featured) {

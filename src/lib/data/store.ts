@@ -573,6 +573,15 @@ export async function saveExhibition(exhibition: Exhibition): Promise<Exhibition
   throw new Error('Failed to save exhibition');
 }
 
+export async function removeExhibition(id: string): Promise<void> {
+  const res = await fetch(`/api/exhibitions?id=${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    throw new Error('Failed to delete exhibition');
+  }
+}
+
 export async function fetchBlogs(): Promise<Blog[]> {
   try {
     const res = await fetch('/api/blogs', { cache: 'no-store' });

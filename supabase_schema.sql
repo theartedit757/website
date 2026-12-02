@@ -90,10 +90,13 @@ CREATE TABLE IF NOT EXISTS public.exhibitions (
     location TEXT DEFAULT 'The Gallery, New Delhi',
     description TEXT NOT NULL,
     banner_image TEXT NOT NULL,
+    gallery_images TEXT[] DEFAULT '{}',
     curator_note TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+ALTER TABLE public.exhibitions ADD COLUMN IF NOT EXISTS gallery_images TEXT[] DEFAULT '{}';
 
 CREATE INDEX IF NOT EXISTS idx_exhibitions_slug ON public.exhibitions(slug);
 CREATE INDEX IF NOT EXISTS idx_exhibitions_status ON public.exhibitions(status);
