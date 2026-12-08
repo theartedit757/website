@@ -3,35 +3,44 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, Menu, X } from 'lucide-react';
+import { Search, Menu, X, ChevronDown } from 'lucide-react';
 import SearchModal from '@/components/ui/SearchModal';
 
-const navItems = [
+const primaryNavItems = [
   { label: 'Home', href: '/home' },
-  { label: 'Artworks', href: '/artworks' },
-  { label: 'Artists', href: '/artists' },
-  { label: 'Exhibitions', href: '/exhibitions' },
   { label: 'Catalogues', href: '/catalogue' },
-  { label: 'About', href: '/about' },
-  { label: 'Journal', href: '/journal' },
+  { label: 'Exhibitions', href: '/exhibitions' },
   { label: 'Contact', href: '/contact' },
+];
+
+const dropdownNavItems = [
+  { label: 'Artists', href: '/artists' },
+  { label: 'About Us', href: '/about' },
+  { label: 'Journal / Blogs', href: '/journal' },
+  { label: 'Artworks', href: '/artworks' },
+  { label: 'Privacy Policy', href: '/privacy-policy' },
 ];
 
 export default function Header() {
   const pathname = usePathname();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   // Hide header on Pre-Home page (/) and inside Admin CMS (/admin)
   if (pathname === '/' || pathname.startsWith('/admin')) {
     return null;
   }
 
+  const isDropdownActive = dropdownNavItems.some(
+    (item) => pathname === item.href || pathname.startsWith(item.href)
+  );
+
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#242321]/10 transition-all">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
-          {/* Brand Logo in crisp bordered box matching design */}
+          {/* Brand Logo */}
           <Link
             href="/home"
             className="group inline-flex items-center gap-2.5 border border-[#242321]/80 px-3.5 py-1.5 font-serif text-lg sm:text-xl tracking-[0.2em] text-[#242321] hover:border-[#B88B4A] hover:text-[#B88B4A] transition-colors flex-shrink-0"
@@ -43,18 +52,17 @@ export default function Header() {
             <span>THE ART EDIT</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-6 xl:space-x-7">
-            {navItems.map((item) => {
+          {/* Desktop Navigation: Clean 4 Primary Links + Explore Dropdown */}
+          <nav className="hidden md:flex items-center space-x-8">
+            {primaryNavItems.map((item) => {
               const isActive =
                 pathname === item.href ||
-                (item.href !== '/home' && pathname.startsWith(item.href)) ||
-                (item.href === '/journal' && pathname.startsWith('/blog'));
+                (item.href !== '/home' && pathname.startsWith(item.href));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative text-[11px] uppercase tracking-[0.16em] py-1 transition-colors whitespace-nowrap ${
+                  className={`relative text-[11px] uppercase tracking-[0.18em] py-1 transition-colors whitespace-nowrap ${
                     isActive
                       ? 'text-[#242321] font-bold'
                       : 'text-[#242321]/70 hover:text-[#B88B4A]'
@@ -67,6 +75,47 @@ export default function Header() {
                 </Link>
               );
             })}
+
+            {/* Explore Dropdown for Artists, About, Blogs, Artworks, Privacy */}
+            <div
+              className="relative"
+              onMouseEnter={() => setIsDropdownOpen(true)}
+              onMouseLeave={() => setIsDropdownOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                className={`inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.18em] py-1 transition-colors ${
+                  isDropdownActive
+                    ? 'text-[#242321] font-bold'
+                    : 'text-[#242321]/70 hover:text-[#B88B4A]'
+                }`}
+              >
+                <span>Explore</span>
+                <ChevronDown className="w-3.5 h-3.5" />
+              </button>
+
+              {isDropdownOpen && (
+                <div className="absolute right-0 top-full pt-2 w-48 z-50 animate-fadeIn">
+                  <div className="bg-[#FAF9F6] border border-[#242321]/15 shadow-xl py-2">
+                    {dropdownNavItems.map((sub) => (
+                      <Link
+                        key={sub.href}
+                        href={sub.href}
+                        onClick={() => setIsDropdownOpen(false)}
+                        className={`block px-4 py-2.5 text-[11px] uppercase tracking-[0.15em] transition-colors ${
+                          pathname.startsWith(sub.href)
+                            ? 'bg-[#F0EAE1] text-[#242321] font-semibold'
+                            : 'text-[#242321]/75 hover:bg-[#F0EAE1]/60 hover:text-[#B88B4A]'
+                        }`}
+                      >
+                        {sub.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </nav>
 
           {/* Action Icons */}
@@ -79,10 +128,9 @@ export default function Header() {
               <Search className="w-5 h-5 stroke-[1.5]" />
             </button>
 
-            {/* Mobile Menu Toggle */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 text-[#242321]/80 hover:text-[#B88B4A] transition-colors"
+              className="md:hidden p-2 text-[#242321]/80 hover:text-[#B88B4A] transition-colors"
               aria-label="Toggle Navigation"
             >
               {isMobileMenuOpen ? (
@@ -96,9 +144,9 @@ export default function Header() {
 
         {/* Mobile Navigation Drawer */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden bg-[#FAF9F6] border-b border-[#242321]/15 px-6 py-6 space-y-4 animate-fadeIn">
+          <div className="md:hidden bg-[#FAF9F6] border-b border-[#242321]/15 px-6 py-6 space-y-4 animate-fadeIn">
             <nav className="flex flex-col space-y-3">
-              {navItems.map((item) => {
+              {[...primaryNavItems, ...dropdownNavItems].map((item) => {
                 const isActive = pathname === item.href;
                 return (
                   <Link

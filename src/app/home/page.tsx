@@ -1,104 +1,60 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Calendar, MapPin } from 'lucide-react';
+import { ArrowRight, Calendar, MapPin, PlayCircle } from 'lucide-react';
 import ArtworkCarousel from '@/components/home/ArtworkCarousel';
 import FounderSection from '@/components/home/FounderSection';
-import ArtworkCard from '@/components/ui/ArtworkCard';
 import {
   serverGetArtworks,
   serverGetArtists,
   serverGetExhibitions,
+  serverGetSiteSettings,
 } from '@/lib/data/server-store';
 import { founderStatement } from '@/lib/data/store';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [{ data: artworks }, { data: artists }, { data: exhibitions }] = await Promise.all([
+  const [{ data: artworks }, { data: artists }, { data: exhibitions }, settings] = await Promise.all([
     serverGetArtworks(),
     serverGetArtists(),
     serverGetExhibitions(),
+    serverGetSiteSettings(),
   ]);
 
   const currentExhibition = exhibitions.find((e) => e.slug === '6-realms') || exhibitions[0];
-  const featuredArtworks = artworks.slice(0, 4);
+  const panelEvent = exhibitions.find((e) => e.slug === 'art-and-ai-panel-discussion');
 
   return (
     <div className="flex flex-col w-full bg-[#FAF9F6] text-[#242321]">
-      {/* 1. SPLIT HERO SECTION matching Website Home Page design */}
-      <section className="w-full grid grid-cols-1 lg:grid-cols-12 min-h-[72vh] bg-[#F0EAE1]">
-        {/* Left: Typography & CTA */}
-        <div className="lg:col-span-6 flex items-center px-8 sm:px-14 lg:px-20 py-16 lg:py-24">
-          <div className="max-w-lg space-y-6">
-            <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-normal text-[#242321] leading-[1.08] tracking-tight">
-              Art.
-              <br />
-              In Conversation
-              <br />
-              With Time.
-            </h1>
-
-            <div className="flex items-center gap-4 pt-1">
-              <span className="w-10 h-[1px] bg-[#242321]/40" />
-              <p className="font-editorial italic text-xl sm:text-2xl text-[#242321]/80">
-                a space to discover
-              </p>
-            </div>
-
-            <div className="pt-4">
-              <Link
-                href="/artworks"
-                className="inline-flex items-center gap-3 bg-[#242321] hover:bg-[#1A130E] text-[#FAF9F6] px-7 py-3.5 text-xs uppercase tracking-[0.2em] font-medium transition-all"
-              >
-                <span>EXPLORE ARTWORKS</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Gallery Interior Sculpture & Painting */}
-        <div className="lg:col-span-6 relative min-h-[380px] lg:min-h-full overflow-hidden bg-[#E8D0C0]">
-          <Image
-            src="/images/revised-hero-interior.png"
-            alt="The Art Edit Gallery Interior"
-            fill
-            priority
-            className="object-cover object-center"
-          />
-        </div>
-      </section>
-
-      {/* 2. MOVING IMAGES OF ARTWORKS (Interactive Carousel) */}
-      <section className="w-full border-t border-[#242321]/10">
+      {/* 1. TOPMOST: MOVING IMAGES / VIDEO BANNER OF ARTWORKS (Art & Soul Layout) */}
+      <section className="w-full">
         <ArtworkCarousel artworks={artworks} />
       </section>
 
-      {/* 3. WRITTEN CONTENT: CURATORIAL DISCOURSE */}
-      <section className="py-20 sm:py-24 px-6 max-w-4xl mx-auto text-center space-y-6">
-        <span className="text-[11px] uppercase tracking-[0.25em] text-[#B88B4A] font-semibold block">
-          Aesthetic Dialogues
+      {/* 2. WRITTEN CONTENT: TAGLINE & SHORT GALLERY INTRODUCTION */}
+      <section className="py-20 sm:py-24 px-6 max-w-4xl mx-auto text-center space-y-5">
+        <span className="text-xs uppercase tracking-[0.28em] text-[#B88B4A] font-semibold block">
+          {settings.tagline || 'Great Art - Better Stories'}
         </span>
 
-        <p className="text-lg sm:text-xl text-[#242321]/85 font-light leading-relaxed max-w-2xl mx-auto">
+        <p className="text-xl sm:text-2xl md:text-[26px] text-[#242321]/90 font-light leading-relaxed max-w-3xl mx-auto">
           The gallery pursues a discourse within India and overseas of aesthetic dialogues,
           producing spectacles that vary in genre, materiality and conceptual thought across
           the historical timeline of{' '}
-          <span className="font-editorial italic text-2xl text-[#B88B4A] font-normal">
-            Indian Art
+          <span className="font-editorial italic text-3xl text-[#B88B4A] font-normal">
+            Indian Art.
           </span>
-          .
         </p>
       </section>
 
-      {/* 4. EXHIBITIONS: ONGOING & 6 REALMS SPOTLIGHT */}
+      {/* 3. ONGOING EXHIBITIONS & EVENTS */}
       <section className="py-16 px-6 bg-[#F0EAE1] border-y border-[#242321]/10">
         <div className="max-w-7xl mx-auto space-y-8">
           <div className="flex items-center justify-between border-b border-[#242321]/15 pb-4">
             <div>
               <span className="text-[10px] uppercase tracking-widest text-[#B88B4A] font-semibold">
-                Upcoming & Ongoing Exhibition
+                Curated Experiences
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl text-[#242321] mt-0.5">
                 Ongoing Exhibitions
@@ -116,8 +72,8 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-[#FAF9F6] p-8 sm:p-12 border border-[#242321]/15 art-card-shadow">
             <div className="lg:col-span-6 relative aspect-square w-full overflow-hidden bg-[#242321] art-card-shadow">
               <Image
-                src="/images/artwork-6realms-grid.png"
-                alt="6 Realms Exhibition"
+                src={currentExhibition.banner_image}
+                alt={currentExhibition.title}
                 fill
                 className="object-cover"
               />
@@ -170,43 +126,40 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
+
+          {/* Panel Discussion / Symposium Highlight */}
+          {panelEvent && (
+            <div className="bg-[#FAF9F6] border border-[#242321]/15 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 art-card-shadow">
+              <div className="space-y-1.5">
+                <span className="text-[10px] uppercase tracking-widest text-[#B88B4A] font-semibold flex items-center gap-1.5">
+                  <PlayCircle className="w-3.5 h-3.5" />
+                  Featured Panel Discussion & Media
+                </span>
+                <h4 className="font-serif text-2xl text-[#242321]">{panelEvent.title}</h4>
+                <p className="text-xs text-[#242321]/70 max-w-2xl font-light">
+                  {panelEvent.description}
+                </p>
+              </div>
+              <Link
+                href="/exhibitions"
+                className="btn-gallery-outline border-[#242321] text-[#242321] hover:bg-[#242321] hover:text-[#FAF9F6] text-xs whitespace-nowrap"
+              >
+                Explore Event →
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 5. SOMETHING BY THE FOUNDERS */}
+      {/* 4. SOMETHING BY THE FOUNDERS */}
       <FounderSection
         quote={founderStatement.quote}
         author={founderStatement.author}
         title={founderStatement.title}
       />
 
-      {/* 6. FEATURED ARTWORKS SECTION */}
-      <section className="py-20 px-6 max-w-7xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-10 border-b border-[#242321]/15 pb-4">
-          <div>
-            <span className="text-[10px] uppercase tracking-widest text-[#B88B4A] font-semibold">
-              Curator Selection
-            </span>
-            <h2 className="font-serif text-3xl text-[#242321] mt-0.5">Featured Artworks</h2>
-          </div>
-          <Link
-            href="/artworks"
-            className="text-xs uppercase tracking-widest text-[#242321] hover:text-[#B88B4A] flex items-center gap-1.5 font-medium transition-colors"
-          >
-            <span>View All</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredArtworks.map((artwork) => (
-            <ArtworkCard key={artwork.id} artwork={artwork} aspect="square" />
-          ))}
-        </div>
-      </section>
-
-      {/* 7. OUR ARTISTS SECTION */}
-      <section className="py-20 px-6 bg-[#F0EAE1]/60 border-t border-[#242321]/10">
+      {/* 5. OUR ARTISTS SECTION (Click artist to view their bio + artworks below bio) */}
+      <section className="py-20 px-6 bg-[#FAF9F6] border-b border-[#242321]/10">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-12 border-b border-[#242321]/15 pb-4">
             <div>
@@ -253,16 +206,16 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8. DIGITAL CATALOGUE & VISIT GALLERY SPLIT SECTION */}
+      {/* 6. DIGITAL CATALOGUE & VISIT GALLERY SPLIT SECTION */}
       <section className="py-20 px-6 max-w-7xl mx-auto w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-5 bg-[#FAF9F6] border border-[#242321]/15 p-8 flex flex-col justify-between space-y-6 art-card-shadow">
+          <div className="lg:col-span-5 bg-[#F0EAE1]/60 border border-[#242321]/15 p-8 flex flex-col justify-between space-y-6 art-card-shadow">
             <div className="space-y-4">
               <span className="text-[10px] uppercase tracking-widest text-[#B88B4A] font-semibold">
                 Publications
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl text-[#242321]">
-                Digital Catalogue
+                Digital Catalogues
               </h3>
               <p className="text-xs text-[#242321]/70 leading-relaxed font-light">
                 Explore our curated collection of works and exhibitions in high-resolution archival print editions.
@@ -282,7 +235,7 @@ export default async function HomePage() {
                 href="/catalogue"
                 className="btn-gallery-primary bg-[#242321] text-[#FAF9F6] w-full text-center text-xs"
               >
-                <span>View Full Catalogue</span>
+                <span>View All Catalogues</span>
                 <ArrowRight className="w-3.5 h-3.5 ml-1" />
               </Link>
             </div>
@@ -306,7 +259,7 @@ export default async function HomePage() {
                 Experience art in person.
               </p>
               <p className="text-xs text-[#FAF9F6]/70 max-w-md font-light leading-relaxed">
-                Located at 12 Museum Road, New Delhi. Open Tuesday to Sunday from 10 AM to 7 PM.
+                Located at {settings.address}. Open {settings.timings}.
               </p>
             </div>
 

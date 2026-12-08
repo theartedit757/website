@@ -20,9 +20,25 @@ export default function AdminExhibitionsPage() {
   const [description, setDescription] = useState('');
   const [bannerImage, setBannerImage] = useState('/images/exhibition-fragments-room.png');
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState('');
   const [curatorNote, setCuratorNote] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [galleryUploadProgress, setGalleryUploadProgress] = useState<string | null>(null);
+
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingVideo(true);
+    try {
+      const url = await uploadMediaFile(file, 'exhibition', 'gallery-media');
+      setVideoUrl(url);
+    } catch {
+      alert('Failed to upload video. Ensure you are logged in.');
+    } finally {
+      setUploadingVideo(false);
+    }
+  };
 
   const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -85,6 +101,7 @@ export default function AdminExhibitionsPage() {
     setDescription('');
     setBannerImage('/images/exhibition-fragments-room.png');
     setGalleryImages([]);
+    setVideoUrl('');
     setCuratorNote('');
     setIsModalOpen(true);
   };
@@ -100,6 +117,7 @@ export default function AdminExhibitionsPage() {
     setDescription(e.description);
     setBannerImage(e.banner_image);
     setGalleryImages(e.gallery_images || []);
+    setVideoUrl(e.video_url || '');
     setCuratorNote(e.curator_note || '');
     setIsModalOpen(true);
   };
@@ -119,6 +137,7 @@ export default function AdminExhibitionsPage() {
       description,
       banner_image: bannerImage,
       gallery_images: galleryImages,
+      video_url: videoUrl.trim() || undefined,
       curator_note: curatorNote,
     };
     await saveExhibition(newExhibition);
@@ -316,6 +335,24 @@ export default function AdminExhibitionsPage() {
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploading ? 'Uploading...' : 'Upload'}</span>
                     <input type="file" accept="image/*" onChange={handleBannerUpload} disabled={uploading} className="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">Exhibition / Event Video (MP4/WebM Upload or URL)</label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    placeholder="https://... or upload MP4"
+                    className="flex-1 bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
+                  />
+                  <label className="cursor-pointer px-4 py-2 bg-[#604028] hover:bg-[#4E331F] text-[#F6E9DC] flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingVideo ? 'Uploading...' : 'Upload Video'}</span>
+                    <input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={handleVideoUpload} disabled={uploadingVideo} className="hidden" />
                   </label>
                 </div>
               </div>

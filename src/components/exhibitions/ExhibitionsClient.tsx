@@ -321,6 +321,21 @@ export default function ExhibitionsClient({ exhibitions }: ExhibitionsClientProp
                 {selectedExhibition.description}
               </p>
 
+              {selectedExhibition.video_url && (
+                <div className="space-y-2">
+                  <span className="text-[10px] uppercase tracking-widest text-[#B88B4A] font-semibold block">
+                    Exhibition / Discussion Video
+                  </span>
+                  <div className="relative aspect-video w-full bg-black overflow-hidden border border-[#242321]/15">
+                    <video
+                      src={selectedExhibition.video_url}
+                      controls
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                </div>
+              )}
+
               {lightboxIndex !== null ? (
                 <div className="space-y-4">
                   <div className="relative aspect-[16/10] w-full bg-[#242321] overflow-hidden">

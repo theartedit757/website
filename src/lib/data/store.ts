@@ -2,7 +2,7 @@ import { Artist, Artwork, Exhibition, Blog, Catalogue, Inquiry, Subscriber, Site
 
 export const initialSiteSettings: SiteSettings = {
   site_title: 'THE ART EDIT',
-  tagline: 'Art. Culture. Community.',
+  tagline: 'Great Art - Better Stories',
   phone: '+91 11 2466 8676',
   email: 'hello@artsoulgallery.com',
   address: '12, Museum Road, New Delhi - 110001',
@@ -255,6 +255,19 @@ export const initialExhibitions: Exhibition[] = [
   },
   {
     id: '2',
+    title: 'Art & AI - Panel Discussion',
+    slug: 'art-and-ai-panel-discussion',
+    status: 'current',
+    date_start: '04 DEC',
+    date_end: '15 DEC 2026',
+    time_info: '5 PM - 7:30 PM',
+    location: 'The Gallery, New Delhi',
+    description: 'An engaging panel discussion exploring the intersection of contemporary fine art, human creativity, and artificial intelligence.',
+    banner_image: '/images/revised-visit-gallery.png',
+    curator_note: 'Recorded live symposium with artists, curators, and technologists.',
+  },
+  {
+    id: '3',
     title: 'Beyond Boundaries',
     slug: 'beyond-boundaries',
     status: 'upcoming',

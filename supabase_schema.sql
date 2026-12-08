@@ -91,12 +91,14 @@ CREATE TABLE IF NOT EXISTS public.exhibitions (
     description TEXT NOT NULL,
     banner_image TEXT NOT NULL,
     gallery_images TEXT[] DEFAULT '{}',
+    video_url TEXT,
     curator_note TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
 ALTER TABLE public.exhibitions ADD COLUMN IF NOT EXISTS gallery_images TEXT[] DEFAULT '{}';
+ALTER TABLE public.exhibitions ADD COLUMN IF NOT EXISTS video_url TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_exhibitions_slug ON public.exhibitions(slug);
 CREATE INDEX IF NOT EXISTS idx_exhibitions_status ON public.exhibitions(status);
@@ -222,6 +224,7 @@ ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_assets ENABLE ROW LEVEL SECURITY;
 
 -- Drop existing policies if re-running script
+-- Drop existing policies ONLY on THE ART EDIT tables if re-running script
 DO $$
 DECLARE
     pol RECORD;
@@ -230,6 +233,10 @@ BEGIN
         SELECT schemaname, tablename, policyname
         FROM pg_policies
         WHERE schemaname = 'public'
+          AND tablename IN (
+            'artists', 'artworks', 'exhibitions', 'blogs',
+            'catalogues', 'inquiries', 'subscribers', 'site_settings', 'media_assets'
+          )
     LOOP
         EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', pol.policyname, pol.schemaname, pol.tablename);
     END LOOP;
@@ -617,7 +624,7 @@ VALUES
     'general',
     '{
         "site_title": "THE ART EDIT",
-        "tagline": "Art. Culture. Community.",
+        "tagline": "Great Art - Better Stories",
         "phone": "+91 11 2466 8676",
         "email": "hello@artsoulgallery.com",
         "address": "12, Museum Road, New Delhi - 110001",
