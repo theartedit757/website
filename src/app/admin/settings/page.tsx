@@ -8,7 +8,7 @@ import { SiteSettings } from '@/types/database';
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings>({
     site_title: 'THE ART EDIT',
-    tagline: 'Art. Culture. Community.',
+    tagline: 'Great Art - Better Stories',
     phone: '+91 98765 43210',
     email: 'hello@theartedit.com',
     address: '123 Art Avenue, New Delhi - 110001',

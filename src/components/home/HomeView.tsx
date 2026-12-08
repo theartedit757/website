@@ -91,19 +91,42 @@ export default function HomeView({
         <ArtworkCarousel artworks={artworks} />
       </section>
 
-      {/* TAGLINE & SHORT GALLERY INTRODUCTION */}
-      <section className="py-20 sm:py-24 px-6 max-w-4xl mx-auto text-center space-y-5">
-        <span className="text-xs uppercase tracking-[0.28em] text-[#B88B4A] font-semibold block">
-          {settings.tagline || 'Great Art - Better Stories'}
-        </span>
-        <p className="text-xl sm:text-2xl md:text-[26px] text-[#242321]/90 font-light leading-relaxed max-w-3xl mx-auto">
-          The gallery pursues a discourse within India and overseas of aesthetic dialogues,
-          producing spectacles that vary in genre, materiality and conceptual thought across
-          the historical timeline of{' '}
-          <span className="font-editorial italic text-3xl text-[#B88B4A] font-normal">
-            Indian Art.
+      {/* QUOTE, TAGLINE & GALLERY INTRODUCTION */}
+      <section className="py-20 sm:py-24 px-6 max-w-4xl mx-auto text-center">
+        <figure className="space-y-3 mb-14">
+          <blockquote className="font-editorial italic text-2xl sm:text-3xl text-[#242321]/85 leading-snug">
+            &ldquo;Art washes away from the soul the dust of everyday life.&rdquo;
+          </blockquote>
+          <figcaption className="text-[11px] uppercase tracking-[0.25em] text-[#242321]/60">
+            Pablo Picasso
+          </figcaption>
+        </figure>
+
+        <div className="space-y-3 mb-10">
+          <h2 className="font-serif text-3xl sm:text-4xl tracking-[0.2em] text-[#242321]">
+            THE ART EDIT
+          </h2>
+          <span className="text-xs uppercase tracking-[0.28em] text-[#B88B4A] font-semibold block">
+            {settings.tagline || 'Great Art - Better Stories'}
           </span>
-        </p>
+        </div>
+
+        <div className="space-y-6 text-base sm:text-lg text-[#242321]/85 font-light leading-relaxed max-w-3xl mx-auto">
+          <p>
+            The Art Edit is a contemporary art platform dedicated to discovering and championing
+            emerging talent, while creating meaningful connections between artists and art lovers.
+          </p>
+          <p>
+            We believe great art should be accessible to everyone who appreciates it, whether they
+            are beginning their collecting journey or looking to build on an existing collection.
+            Through a thoughtfully curated selection of works, we make discovering, understanding
+            and acquiring art a personal, engaging and effortless experience.
+          </p>
+          <p>
+            Because at The Art Edit, it&rsquo;s about more than the art you take home. It&rsquo;s
+            about the stories, perspectives and people behind it.
+          </p>
+        </div>
       </section>
 
       {/* 2. FEATURED ARTWORKS (Matching PDF Page 2) */}
