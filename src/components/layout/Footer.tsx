@@ -15,12 +15,12 @@ export default function Footer() {
   const [settings, setSettings] = useState<SiteSettings>(initialSiteSettings);
 
   useEffect(() => {
-    if (pathname === '/' || pathname.startsWith('/admin')) return;
+    if (pathname === '/' || pathname === '/pre-home' || pathname.startsWith('/admin')) return;
     fetchSiteSettings().then(setSettings).catch(() => {});
   }, [pathname]);
 
-  // Don't render public footer on Pre-Home page (/) or in admin portal
-  if (pathname === '/' || pathname.startsWith('/admin')) {
+  // Don't render public footer on Pre-Home entry screen or in admin portal
+  if (pathname === '/' || pathname === '/pre-home' || pathname.startsWith('/admin')) {
     return null;
   }
 
@@ -35,7 +35,7 @@ export default function Footer() {
 
   return (
     <footer className="w-full bg-[#242321] text-[#FAF9F6]">
-      {/* Newsletter Signup Banner matching revised deck */}
+      {/* Newsletter Signup Banner */}
       <div className="border-b border-[#FAF9F6]/10 py-16 px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-xl text-center md:text-left space-y-2">
@@ -143,13 +143,13 @@ export default function Footer() {
           </h4>
           <ul className="space-y-2 text-xs uppercase tracking-wider text-[#FAF9F6]/75">
             <li>
-              <Link href="/catalogue" className="hover:text-white transition-colors">
-                6 Realms Catalogue
+              <Link href="/catalogues" className="hover:text-white transition-colors">
+                Catalogues
               </Link>
             </li>
             <li>
               <Link href="/journal" className="hover:text-white transition-colors">
-                Journal & Essays
+                Journal &amp; Essays
               </Link>
             </li>
             <li>
@@ -173,7 +173,7 @@ export default function Footer() {
           </p>
           <p className="text-xs text-[#B88B4A]">
             <Link href="/contact" className="underline underline-offset-4 hover:text-white">
-              Directions & Map →
+              Directions &amp; Map →
             </Link>
           </p>
         </div>
@@ -181,7 +181,7 @@ export default function Footer() {
 
       {/* Bottom Bar */}
       <div className="border-t border-[#FAF9F6]/10 py-6 px-6 text-xs text-[#FAF9F6]/40 flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto gap-4">
-        <p>© 2026 THE ART EDIT / Art & Soul Gallery. All rights reserved.</p>
+        <p>© 2026 THE ART EDIT / Art &amp; Soul Gallery. All rights reserved.</p>
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           className="hover:text-[#FAF9F6] transition-colors"

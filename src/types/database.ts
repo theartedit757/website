@@ -76,12 +76,39 @@ export interface Blog {
 export interface Catalogue {
   id: string;
   title: string;
+  slug?: string;
   description: string;
   year: string;
   pdf_url: string;
   cover_image: string;
+  is_featured?: boolean;
   is_active: boolean;
   created_at?: string;
+}
+
+export interface PreHomeConfig {
+  enabled: boolean;
+  quote: string;
+  cta_text: string;
+  cta_link: string;
+  background_image: string;
+}
+
+export interface HomePageConfig {
+  hero_heading: string;
+  hero_subheading: string;
+  hero_cta_text: string;
+  hero_cta_link: string;
+  hero_image: string;
+  exhibition_eyebrow: string;
+  exhibition_script: string;
+  digital_catalogue_title: string;
+  digital_catalogue_description: string;
+  digital_catalogue_cta: string;
+  visit_title: string;
+  visit_subtitle: string;
+  visit_cta: string;
+  visit_image: string;
 }
 
 export interface Inquiry {

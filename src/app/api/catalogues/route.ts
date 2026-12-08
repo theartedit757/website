@@ -9,11 +9,13 @@ import {
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const includeAll = searchParams.get('all') === 'true';
+
   if (includeAll) {
     const auth = await getAuthenticatedAdmin();
     const { data, source } = await serverGetCatalogues(auth.authenticated);
     return NextResponse.json({ catalogues: data, source });
   }
+
   const { data, source } = await serverGetCatalogues(false);
   return NextResponse.json({ catalogues: data, source });
 }
@@ -46,7 +48,7 @@ export async function DELETE(req: Request) {
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
   if (!id) {
-    return NextResponse.json({ error: 'Missing id' }, { status: 400 });
+    return NextResponse.json({ error: 'Missing id parameter' }, { status: 400 });
   }
   await serverDeleteCatalogue(id);
   return NextResponse.json({ success: true });

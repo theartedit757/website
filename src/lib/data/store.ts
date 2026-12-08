@@ -1,4 +1,40 @@
-import { Artist, Artwork, Exhibition, Blog, Catalogue, Inquiry, Subscriber, SiteSettings } from '@/types/database';
+import {
+  Artist,
+  Artwork,
+  Exhibition,
+  Blog,
+  Catalogue,
+  Inquiry,
+  Subscriber,
+  SiteSettings,
+  PreHomeConfig,
+  HomePageConfig,
+} from '@/types/database';
+
+export const initialPreHomeConfig: PreHomeConfig = {
+  enabled: true,
+  quote: 'Art is a conversation without words.',
+  cta_text: 'VIEW WEBSITE',
+  cta_link: '/home',
+  background_image: '/images/pre-home-artwork.jpg',
+};
+
+export const initialHomePageConfig: HomePageConfig = {
+  hero_heading: 'Art.\nIn Conversation\nWith Time.',
+  hero_subheading: 'a space to discover',
+  hero_cta_text: 'EXPLORE ARTWORKS',
+  hero_cta_link: '/artworks',
+  hero_image: '/images/home-hero-gallery.jpg',
+  exhibition_eyebrow: 'UPCOMING EXHIBITION',
+  exhibition_script: 'art that connects',
+  digital_catalogue_title: 'Digital Catalogue',
+  digital_catalogue_description: 'Explore our curated collection of works and exhibitions.',
+  digital_catalogue_cta: 'VIEW CATALOGUE',
+  visit_title: 'Visit Our Gallery',
+  visit_subtitle: 'Experience art in person.',
+  visit_cta: 'GET IN TOUCH',
+  visit_image: '/images/home-visit-gallery.jpg',
+};
 
 export const initialSiteSettings: SiteSettings = {
   site_title: 'THE ART EDIT',
@@ -357,15 +393,58 @@ Whether acquiring your first canvas or expanding a legacy foundation, focus on w
   },
 ];
 
-export const initialCatalogue: Catalogue = {
-  id: '1',
-  title: '6 Realms Catalogue 2025',
-  description: 'A celebration of contemporary art, 6 Realms brings together six distinguished artists in a vibrant exploration of optimism, warmth, and joy.',
-  year: '2025',
-  pdf_url: '/The Art Edit Revised Design 2-1.pdf',
-  cover_image: '/images/catalogue-6realms-book.png',
-  is_active: true,
-};
+export const initialCatalogues: Catalogue[] = [
+  {
+    id: 'cat-1',
+    title: '6 Realms',
+    slug: '6-realms-2025',
+    description:
+      'A celebration of contemporary art, 6 Realms brings together six distinguished artists in a vibrant exploration of optimism, warmth, and joy.',
+    year: '2025',
+    pdf_url: '/The Art Edit Revised Design 2-1.pdf',
+    cover_image: '/images/catalogue-6realms-book.png',
+    is_featured: true,
+    is_active: true,
+  },
+  {
+    id: 'cat-2',
+    title: 'In Harmony',
+    slug: 'in-harmony-2024',
+    description:
+      'An archival monograph documenting dialogues between contemporary narrative painters and sculptural form.',
+    year: '2024',
+    pdf_url: '/The Art Edit Revised Design 2-1.pdf',
+    cover_image: '/images/artwork-6realms-grid.png',
+    is_featured: false,
+    is_active: true,
+  },
+  {
+    id: 'cat-3',
+    title: 'Layers',
+    slug: 'layers-2023',
+    description:
+      'A study of materiality, cast bronze, carved stone, and spatial stillness across contemporary Indian sculpture.',
+    year: '2023',
+    pdf_url: '/The Art Edit Revised Design 2-1.pdf',
+    cover_image: '/images/catalogue-layers-2023.jpg',
+    is_featured: false,
+    is_active: true,
+  },
+  {
+    id: 'cat-4',
+    title: 'Traditions Reimagined',
+    slug: 'traditions-reimagined-2022',
+    description:
+      'Tracing how timeless mineral pigments and architectural abstraction carry heritage forward into modern practice.',
+    year: '2022',
+    pdf_url: '/The Art Edit Revised Design 2-1.pdf',
+    cover_image: '/images/artwork-untitled-01.png',
+    is_featured: false,
+    is_active: true,
+  },
+];
+
+export const initialCatalogue: Catalogue = initialCatalogues[0];
 
 // In-Memory state with revised data
 let mockArtworks: Artwork[] = [...initialArtworks];
@@ -545,41 +624,6 @@ export async function saveBlog(blog: Blog): Promise<Blog> {
   throw new Error('Failed to save article');
 }
 
-export async function fetchCatalogues(includeInactive = false): Promise<Catalogue[]> {
-  try {
-    const url = includeInactive ? '/api/catalogues?all=true' : '/api/catalogues';
-    const res = await fetch(url, { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      return data.catalogues || [mockCatalogue];
-    }
-  } catch {}
-  return [mockCatalogue];
-}
-
-export async function saveCatalogue(catalogue: Catalogue): Promise<Catalogue> {
-  const res = await fetch('/api/catalogues', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(catalogue),
-  });
-  if (res.ok) {
-    const data = await res.json();
-    return data.catalogue;
-  }
-  const err = await res.json().catch(() => ({}));
-  throw new Error(err.error || 'Failed to save catalogue');
-}
-
-export async function removeCatalogue(id: string): Promise<void> {
-  const res = await fetch(`/api/catalogues?id=${encodeURIComponent(id)}`, {
-    method: 'DELETE',
-  });
-  if (!res.ok) {
-    throw new Error('Failed to delete catalogue');
-  }
-}
-
 export async function submitInquiry(
   inquiry: Omit<Inquiry, 'id' | 'status' | 'created_at'>
 ): Promise<Inquiry> {
@@ -657,4 +701,84 @@ export async function updateSiteSettings(settings: SiteSettings): Promise<SiteSe
     return data.settings;
   }
   throw new Error('Failed to update settings');
+}
+
+export async function fetchCatalogues(includeInactive = false): Promise<Catalogue[]> {
+  try {
+    const query = includeInactive ? '?all=true' : '';
+    const res = await fetch(`/api/catalogues${query}`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      return data.catalogues || initialCatalogues;
+    }
+  } catch {}
+  return initialCatalogues;
+}
+
+export async function saveCatalogue(catalogue: Catalogue): Promise<Catalogue> {
+  const res = await fetch('/api/catalogues', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(catalogue),
+  });
+  if (res.ok) {
+    const data = await res.json();
+    return data.catalogue;
+  }
+  throw new Error('Failed to save catalogue');
+}
+
+export async function removeCatalogue(id: string): Promise<void> {
+  const res = await fetch(`/api/catalogues?id=${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new Error('Failed to delete catalogue');
+}
+
+export async function fetchPreHomeConfig(): Promise<PreHomeConfig> {
+  try {
+    const res = await fetch('/api/pre-home', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      return data.config || initialPreHomeConfig;
+    }
+  } catch {}
+  return initialPreHomeConfig;
+}
+
+export async function updatePreHomeConfig(config: PreHomeConfig): Promise<PreHomeConfig> {
+  const res = await fetch('/api/pre-home', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(config),
+  });
+  if (res.ok) {
+    const data = await res.json();
+    return data.config;
+  }
+  throw new Error('Failed to update pre-home settings');
+}
+
+export async function fetchHomePageConfig(): Promise<HomePageConfig> {
+  try {
+    const res = await fetch('/api/home-page', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      return data.config || initialHomePageConfig;
+    }
+  } catch {}
+  return initialHomePageConfig;
+}
+
+export async function updateHomePageConfig(config: HomePageConfig): Promise<HomePageConfig> {
+  const res = await fetch('/api/home-page', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(config),
+  });
+  if (res.ok) {
+    const data = await res.json();
+    return data.config;
+  }
+  throw new Error('Failed to update home page settings');
 }
