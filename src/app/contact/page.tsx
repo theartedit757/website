@@ -34,22 +34,7 @@ export default function ContactPage() {
 
   return (
     <div className="w-full min-h-screen bg-[#FAF9F6] text-[#242321]">
-      {/* 1. HERO HEADER matching Page 9 */}
-      <section className="py-20 px-6 max-w-7xl mx-auto border-b border-[#242321]/10">
-        <div className="space-y-3 max-w-2xl">
-          <span className="text-[10px] uppercase tracking-[0.25em] text-[#B88B4A] font-semibold">
-            Get In Touch
-          </span>
-          <h1 className="font-serif text-5xl sm:text-6xl text-[#242321] tracking-tight">
-            Contact Us
-          </h1>
-          <p className="font-editorial italic text-2xl text-[#242321]/80">
-            We&apos;d love to hear from you.
-          </p>
-        </div>
-      </section>
-
-      {/* 2. SPLIT FORM & CONTACT DETAILS matching Page 9 */}
+      {/* SPLIT FORM & CONTACT DETAILS matching Page 9 */}
       <section className="py-16 px-6 max-w-7xl mx-auto w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Details */}

@@ -3,7 +3,17 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Save, CheckCircle, Upload, ExternalLink, Sparkles, Home } from 'lucide-react';
+import {
+  Save,
+  CheckCircle,
+  Upload,
+  ExternalLink,
+  Sparkles,
+  Home,
+  ArrowLeft,
+  ArrowRight,
+  Trash2,
+} from 'lucide-react';
 import {
   fetchPreHomeConfig,
   updatePreHomeConfig,
@@ -31,7 +41,7 @@ export default function AdminHomeContentPage() {
 
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    field: 'pre_home' | 'hero' | 'visit'
+    field: 'pre_home' | 'carousel' | 'visit'
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -40,8 +50,11 @@ export default function AdminHomeContentPage() {
       const url = await uploadMediaFile(file, field, 'gallery-media');
       if (field === 'pre_home') {
         setPreHome((prev) => ({ ...prev, background_image: url }));
-      } else if (field === 'hero') {
-        setHomePage((prev) => ({ ...prev, hero_image: url }));
+      } else if (field === 'carousel') {
+        setHomePage((prev) => ({
+          ...prev,
+          carousel_images: [...(prev.carousel_images || []), url],
+        }));
       } else {
         setHomePage((prev) => ({ ...prev, visit_image: url }));
       }
@@ -49,7 +62,25 @@ export default function AdminHomeContentPage() {
       alert('Failed to upload image. Ensure you are signed into CMS.');
     } finally {
       setUploadingField(null);
+      e.target.value = '';
     }
+  };
+
+  const moveCarouselImage = (index: number, step: -1 | 1) => {
+    setHomePage((prev) => {
+      const list = [...(prev.carousel_images || [])];
+      const target = index + step;
+      if (target < 0 || target >= list.length) return prev;
+      [list[index], list[target]] = [list[target], list[index]];
+      return { ...prev, carousel_images: list };
+    });
+  };
+
+  const removeCarouselImage = (index: number) => {
+    setHomePage((prev) => ({
+      ...prev,
+      carousel_images: (prev.carousel_images || []).filter((_, i) => i !== index),
+    }));
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -78,7 +109,7 @@ export default function AdminHomeContentPage() {
             Home &amp; Pre-Home Pages
           </h1>
           <p className="text-xs uppercase tracking-widest text-[#D9BFA8] mt-1">
-            Manage the entry Pre-Home splash screen and Home page hero &amp; section copy
+            Manage the entry Pre-Home splash screen and Home page carousel &amp; section copy
           </p>
         </div>
 
@@ -219,93 +250,76 @@ export default function AdminHomeContentPage() {
             </h2>
           </div>
 
-          {/* Hero Block */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 space-y-3">
-              <label className="block uppercase tracking-wider text-[#D9BFA8]">
-                Hero Gallery Banner
-              </label>
-              <div className="relative aspect-[16/9] w-full bg-[#1A130E] border border-[#F6E9DC]/15 overflow-hidden">
-                <Image
-                  src={homePage.hero_image || '/images/home-hero-gallery.jpg'}
-                  alt="Home Hero Banner"
-                  fill
-                  className="object-cover"
-                />
+          {/* Carousel Images */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <label className="block uppercase tracking-wider text-[#D9BFA8]">
+                  Home Carousel Images
+                </label>
+                <p className="text-[11px] text-[#F6E9DC]/50 mt-1">
+                  Full-width slides at the top of the home page, shown in this order. Landscape
+                  images (about 1920 × 1080) work best.
+                </p>
               </div>
-              <label className="inline-flex items-center gap-2 px-3 py-2 bg-[#1A130E] border border-[#F6E9DC]/20 hover:border-[#D9BFA8] text-[#F6E9DC] cursor-pointer transition-colors">
+              <label className="inline-flex items-center gap-2 px-3 py-2 bg-[#1A130E] border border-[#F6E9DC]/20 hover:border-[#D9BFA8] text-[#F6E9DC] cursor-pointer transition-colors self-start">
                 <Upload className="w-3.5 h-3.5" />
-                <span>{uploadingField === 'hero' ? 'Uploading...' : 'Upload Hero Image'}</span>
+                <span>{uploadingField === 'carousel' ? 'Uploading...' : 'Add Slide'}</span>
                 <input
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => handleImageUpload(e, 'hero')}
+                  onChange={(e) => handleImageUpload(e, 'carousel')}
                 />
               </label>
             </div>
 
-            <div className="lg:col-span-7 space-y-4">
-              <div>
-                <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">
-                  Hero Heading
-                </label>
-                <textarea
-                  rows={3}
-                  value={homePage.hero_heading}
-                  onChange={(e) => setHomePage({ ...homePage, hero_heading: e.target.value })}
-                  className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
-                />
+            {(homePage.carousel_images || []).length === 0 ? (
+              <p className="text-[#F6E9DC]/60 italic">
+                No slides yet — the default gallery images will be shown.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {(homePage.carousel_images || []).map((src, idx, list) => (
+                  <div key={`${src}-${idx}`} className="space-y-2">
+                    <div className="relative aspect-[16/9] w-full bg-[#1A130E] border border-[#F6E9DC]/15 overflow-hidden">
+                      <Image src={src} alt={`Slide ${idx + 1}`} fill className="object-cover" />
+                      <span className="absolute top-1.5 left-1.5 bg-[#1A130E]/85 text-[#F6E9DC] px-1.5 py-0.5 text-[10px]">
+                        {idx + 1}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => moveCarouselImage(idx, -1)}
+                        className="p-1.5 border border-[#F6E9DC]/20 text-[#F6E9DC] hover:border-[#D9BFA8] disabled:opacity-30"
+                        aria-label="Move slide earlier"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === list.length - 1}
+                        onClick={() => moveCarouselImage(idx, 1)}
+                        className="p-1.5 border border-[#F6E9DC]/20 text-[#F6E9DC] hover:border-[#D9BFA8] disabled:opacity-30"
+                        aria-label="Move slide later"
+                      >
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeCarouselImage(idx)}
+                        className="ml-auto p-1.5 border border-red-400/30 text-red-300 hover:border-red-300"
+                        aria-label="Remove slide"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">
-                    Subheading Script
-                  </label>
-                  <input
-                    type="text"
-                    value={homePage.hero_subheading}
-                    onChange={(e) => setHomePage({ ...homePage, hero_subheading: e.target.value })}
-                    className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
-                  />
-                </div>
-                <div>
-                  <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">
-                    Hero CTA Text
-                  </label>
-                  <input
-                    type="text"
-                    value={homePage.hero_cta_text}
-                    onChange={(e) => setHomePage({ ...homePage, hero_cta_text: e.target.value })}
-                    className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
-                  />
-                </div>
-                <div>
-                  <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">
-                    Hero CTA Route
-                  </label>
-                  <input
-                    type="text"
-                    value={homePage.hero_cta_link}
-                    onChange={(e) => setHomePage({ ...homePage, hero_cta_link: e.target.value })}
-                    className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">
-                  Hero Image URL
-                </label>
-                <input
-                  type="text"
-                  value={homePage.hero_image}
-                  onChange={(e) => setHomePage({ ...homePage, hero_image: e.target.value })}
-                  className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
-                />
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Exhibition Script & Split Cards */}
@@ -318,17 +332,6 @@ export default function AdminHomeContentPage() {
                 type="text"
                 value={homePage.exhibition_eyebrow}
                 onChange={(e) => setHomePage({ ...homePage, exhibition_eyebrow: e.target.value })}
-                className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
-              />
-            </div>
-            <div>
-              <label className="block uppercase tracking-wider text-[#D9BFA8] mb-1">
-                Exhibition Decorative Script
-              </label>
-              <input
-                type="text"
-                value={homePage.exhibition_script}
-                onChange={(e) => setHomePage({ ...homePage, exhibition_script: e.target.value })}
                 className="w-full bg-[#1A130E] border border-[#F6E9DC]/20 px-3 py-2 text-[#F6E9DC] outline-none focus:border-[#D9BFA8]"
               />
             </div>

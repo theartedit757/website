@@ -95,6 +95,8 @@ export interface PreHomeConfig {
 }
 
 export interface HomePageConfig {
+  /** Full-bleed image slides shown at the top of the home page (managed in CMS). */
+  carousel_images: string[];
   hero_heading: string;
   hero_subheading: string;
   hero_cta_text: string;

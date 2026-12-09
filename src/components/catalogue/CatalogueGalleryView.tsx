@@ -51,56 +51,20 @@ export default function CatalogueGalleryView({ catalogues }: CatalogueGalleryVie
 
   return (
     <div className="w-full min-h-screen bg-[#FAF9F6] text-[#242321]">
-      {/* 1. HERO HEADER (Matching PDF Page 7) */}
-      <section className="relative overflow-hidden border-b border-[#242321]/10">
-        {/* Subtle textured right-hand watercolor/abstract accent matching Page 7 */}
-        <div className="absolute right-0 top-0 bottom-0 w-1/2 pointer-events-none opacity-35 hidden md:block">
-          <Image
-            src="/images/pre-home-artwork.jpg"
-            alt=""
-            fill
-            className="object-cover object-right"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF9F6] via-[#FAF9F6]/65 to-transparent" />
-        </div>
-
-        <div className="relative z-10 py-16 sm:py-20 px-6 max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-xl">
-            <span className="text-[11px] uppercase tracking-[0.25em] text-[#242321]/70 font-semibold block">
-              Catalogue
-            </span>
-            <h1 className="font-serif text-5xl sm:text-6xl font-normal text-[#242321] tracking-tight">
-              Catalogue
-            </h1>
-            <p className="text-sm sm:text-base text-[#242321]/80 font-light leading-relaxed">
-              Explore our curated publications that document our exhibitions and artists.
-            </p>
-          </div>
-
-          <div className="hidden md:block pr-8">
-            <span className="font-editorial italic text-4xl text-[#242321]/45 -rotate-6 inline-block select-none">
-              Art for tomorrow
-            </span>
-          </div>
-        </div>
-      </section>
-
       {/* 2. FEATURED CATALOGUE BAND (Matching PDF Page 7) */}
       {featuredCatalogue && (
         <section className="bg-[#F0EAE1] border-b border-[#242321]/10 py-14 sm:py-20 px-6">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* 3D Standing Book Presentation */}
+            {/* Featured catalogue cover */}
             <div className="lg:col-span-6 flex justify-center">
-              <div className="relative w-64 sm:w-80 aspect-[4/5] bg-[#FAF9F6] shadow-[20px_24px_45px_-12px_rgba(36,35,33,0.35)] overflow-hidden">
+              <div className="relative w-64 sm:w-80 aspect-[4/5]">
                 <Image
                   src={featuredCatalogue.cover_image}
                   alt={featuredCatalogue.title}
                   fill
                   priority
-                  className="object-cover"
+                  className="object-contain"
                 />
-                {/* Subtle book spine crease */}
-                <div className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/20 to-transparent" />
               </div>
             </div>
 

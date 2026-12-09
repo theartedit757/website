@@ -2,11 +2,10 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, PlayCircle } from 'lucide-react';
-import ArtworkCarousel from '@/components/home/ArtworkCarousel';
+import HomeImageCarousel from '@/components/home/HomeImageCarousel';
 import FounderSection from '@/components/home/FounderSection';
-import { founderStatement } from '@/lib/data/store';
+import { founderStatement, initialHomePageConfig } from '@/lib/data/store';
 import type {
-  Artwork,
   Artist,
   Exhibition,
   Catalogue,
@@ -16,7 +15,6 @@ import type {
 
 interface HomeViewProps {
   config: HomePageConfig;
-  artworks: Artwork[];
   artists: Artist[];
   exhibitions: Exhibition[];
   catalogues: Catalogue[];
@@ -25,14 +23,15 @@ interface HomeViewProps {
 
 export default function HomeView({
   config,
-  artworks,
   artists,
   exhibitions,
   catalogues,
   settings,
 }: HomeViewProps) {
-  const featuredList = artworks.filter((a) => a.is_featured);
-  const featuredArtworks = (featuredList.length > 0 ? featuredList : artworks).slice(0, 4);
+  const carouselImages =
+    config.carousel_images && config.carousel_images.length > 0
+      ? config.carousel_images
+      : initialHomePageConfig.carousel_images;
 
   const PANEL_EVENT_SLUG = 'art-and-ai-panel-discussion';
   const panelEvent = exhibitions.find((e) => e.slug === PANEL_EVENT_SLUG);
@@ -49,49 +48,12 @@ export default function HomeView({
 
   return (
     <div className="flex flex-col w-full bg-[#FAF9F6] text-[#242321]">
-      {/* 1. HERO SECTION (Matching PDF Page 2) */}
-      <section className="relative w-full min-h-[70vh] sm:min-h-[78vh] bg-[#F0EAE1] overflow-hidden flex items-center border-b border-[#242321]/10">
-        <Image
-          src={config.hero_image || '/images/home-hero-gallery.jpg'}
-          alt="THE ART EDIT Gallery Interior"
-          fill
-          priority
-          className="object-cover object-right"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F0EAE1]/95 via-[#F0EAE1]/75 sm:via-[#F0EAE1]/45 to-transparent" />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-6 w-full py-16 sm:py-24">
-          <div className="max-w-lg space-y-6">
-            <h1 className="font-serif text-4xl sm:text-5xl md:text-[3.5rem] font-normal text-[#242321] leading-[1.08] tracking-tight whitespace-pre-line">
-              {config.hero_heading}
-            </h1>
-
-            <div className="flex items-center gap-4">
-              <span className="w-10 h-[1px] bg-[#242321]/40 flex-shrink-0" />
-              <p className="font-editorial italic text-2xl sm:text-[1.65rem] text-[#242321]/80">
-                {config.hero_subheading}
-              </p>
-            </div>
-
-            <div className="pt-2">
-              <Link
-                href={config.hero_cta_link || '/artworks'}
-                className="inline-flex items-center gap-3 bg-[#242321] hover:bg-[#1A130E] text-[#FAF9F6] px-7 py-3.5 text-[11px] uppercase tracking-[0.2em] font-medium transition-all"
-              >
-                <span>{config.hero_cta_text || 'EXPLORE ARTWORKS'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* MOVING IMAGES OF ARTWORKS */}
+      {/* 1. IMAGE CAROUSEL (images managed in CMS → Home & Pre-Home) */}
       <section className="w-full">
-        <ArtworkCarousel artworks={artworks} />
+        <HomeImageCarousel images={carouselImages} />
       </section>
 
-      {/* QUOTE, TAGLINE & GALLERY INTRODUCTION */}
+      {/* 2. QUOTE, TAGLINE & GALLERY INTRODUCTION */}
       <section className="py-20 sm:py-24 px-6 max-w-4xl mx-auto text-center">
         <figure className="space-y-3 mb-14">
           <blockquote className="font-editorial italic text-2xl sm:text-3xl text-[#242321]/85 leading-snug">
@@ -129,14 +91,14 @@ export default function HomeView({
         </div>
       </section>
 
-      {/* 2. FEATURED ARTWORKS (Matching PDF Page 2) */}
-      <section className="py-16 sm:py-20 px-6 max-w-7xl mx-auto w-full">
+      {/* 3. OUR ARTISTS */}
+      <section className="pb-16 sm:pb-20 px-6 max-w-7xl mx-auto w-full">
         <div className="flex items-baseline justify-between mb-8">
           <h2 className="font-serif text-3xl sm:text-[2.1rem] font-normal text-[#242321]">
-            Featured Artworks
+            Our Artists
           </h2>
           <Link
-            href="/artworks"
+            href="/artists"
             className="text-[11px] uppercase tracking-[0.2em] text-[#242321]/80 hover:text-[#604028] inline-flex items-center gap-1.5 font-medium transition-colors"
           >
             <span>VIEW ALL</span>
@@ -144,37 +106,34 @@ export default function HomeView({
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredArtworks.map((artwork) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
+          {displayArtists.map((artist) => (
             <Link
-              key={artwork.id}
-              href={`/artworks/${artwork.slug}`}
-              className="group block space-y-3"
+              key={artist.id}
+              href={`/artists/${artist.slug}`}
+              className="group flex flex-col items-center text-center space-y-2.5"
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F0EAE1] art-card-shadow">
+              <div className="relative w-full aspect-[4/5] overflow-hidden bg-[#E8D0C0] art-card-shadow grayscale group-hover:grayscale-0 transition-all duration-500">
                 <Image
-                  src={artwork.image_url}
-                  alt={artwork.title}
+                  src={artist.photo_url}
+                  alt={artist.name}
                   fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
-              <div>
-                <h3 className="font-serif text-base text-[#242321] group-hover:text-[#604028] transition-colors">
-                  {artwork.title}
-                </h3>
-                <p className="text-xs text-[#242321]/60 mt-0.5">{artwork.artist_name}</p>
-              </div>
+              <h3 className="font-serif text-sm text-[#242321] group-hover:text-[#604028] transition-colors">
+                {artist.name}
+              </h3>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* 3. UPCOMING EXHIBITION SPOTLIGHT (Matching PDF Page 2) */}
+      {/* 4. CURRENT EXHIBITION SPOTLIGHT */}
       {currentExhibition && (
         <section className="py-16 sm:py-20 px-6 bg-[#F0EAE1] border-y border-[#242321]/10 relative overflow-hidden">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
             <div className="lg:col-span-5">
               <div className="relative aspect-square w-full max-w-md mx-auto lg:mx-0 overflow-hidden bg-[#242321] art-card-shadow">
                 <Image
@@ -186,7 +145,7 @@ export default function HomeView({
               </div>
             </div>
 
-            <div className="lg:col-span-4 space-y-5">
+            <div className="lg:col-span-7 space-y-5 max-w-xl">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#242321]/70 font-semibold block">
                 {config.exhibition_eyebrow || 'UPCOMING EXHIBITION'}
               </span>
@@ -213,12 +172,6 @@ export default function HomeView({
                 </Link>
               </div>
             </div>
-
-            <div className="lg:col-span-3 hidden lg:flex items-center justify-center">
-              <p className="font-editorial italic text-4xl text-[#242321]/35 -rotate-6 text-center leading-tight select-none">
-                {config.exhibition_script || 'art that connects'}
-              </p>
-            </div>
           </div>
 
           {panelEvent && (
@@ -244,122 +197,83 @@ export default function HomeView({
         </section>
       )}
 
-      {/* SOMETHING BY THE FOUNDERS */}
+      {/* 5. SOMETHING BY THE FOUNDERS */}
       <FounderSection
         quote={founderStatement.quote}
         author={founderStatement.author}
         title={founderStatement.title}
       />
 
-      {/* 4. OUR ARTISTS (Matching PDF Page 2) */}
-      <section className="py-16 sm:py-20 px-6 max-w-7xl mx-auto w-full">
-        <div className="flex items-baseline justify-between mb-8">
-          <h2 className="font-serif text-3xl sm:text-[2.1rem] font-normal text-[#242321]">
-            Our Artists
-          </h2>
-          <Link
-            href="/artists"
-            className="text-[11px] uppercase tracking-[0.2em] text-[#242321]/80 hover:text-[#604028] inline-flex items-center gap-1.5 font-medium transition-colors"
-          >
-            <span>VIEW ALL</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
-          {displayArtists.map((artist) => (
-            <Link
-              key={artist.id}
-              href={`/artists/${artist.slug}`}
-              className="group flex flex-col items-center text-center space-y-2.5"
-            >
-              <div className="relative w-full aspect-[4/3] overflow-hidden bg-[#E8D0C0] art-card-shadow grayscale group-hover:grayscale-0 transition-all duration-500">
-                <Image
-                  src={artist.photo_url}
-                  alt={artist.name}
-                  fill
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-              <h3 className="font-serif text-sm text-[#242321] group-hover:text-[#604028] transition-colors">
-                {artist.name}
-              </h3>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. DIGITAL CATALOGUE & VISIT OUR GALLERY SPLIT (Matching PDF Page 2) */}
-      <section className="pb-20 px-6 max-w-7xl mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Digital Catalogue Card */}
-          <div className="lg:col-span-5 bg-[#F0EAE1] border border-[#242321]/10 p-8 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center art-card-shadow">
-            <div className="sm:col-span-7 space-y-4">
-              <h3 className="font-serif text-3xl font-normal text-[#242321]">
-                {config.digital_catalogue_title || 'Digital Catalogue'}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#242321]/75 leading-relaxed font-light">
-                {config.digital_catalogue_description}
-              </p>
-              <div className="pt-2">
-                <Link
-                  href="/catalogues"
-                  className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#242321] font-medium border-b border-[#242321]/40 pb-1.5 hover:border-[#242321] transition-colors"
-                >
-                  <span>{config.digital_catalogue_cta || 'VIEW CATALOGUE'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="sm:col-span-5">
+      {/* 6. CATALOGUE — full-width band */}
+      <section className="w-full bg-[#F0EAE1] border-y border-[#242321]/10">
+        <div className="max-w-7xl mx-auto px-6 py-16 sm:py-20 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+          <div className="md:col-span-7 space-y-5">
+            <h3 className="font-serif text-4xl sm:text-5xl font-normal text-[#242321]">
+              {config.digital_catalogue_title || 'Catalogue'}
+            </h3>
+            <p className="text-sm sm:text-base text-[#242321]/75 leading-relaxed font-light max-w-lg">
+              {config.digital_catalogue_description}
+            </p>
+            <div className="pt-2">
               <Link
                 href="/catalogues"
-                className="block relative aspect-[3/4] w-36 sm:w-full max-w-[165px] mx-auto overflow-hidden shadow-[0_18px_36px_-12px_rgba(36,35,33,0.4)] hover:-translate-y-1 transition-transform bg-[#FAF9F6]"
+                className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#242321] font-medium border-b border-[#242321]/40 pb-1.5 hover:border-[#242321] transition-colors"
               >
-                <Image
-                  src={featuredCatalogue?.cover_image || '/images/catalogue-6realms-book.png'}
-                  alt={featuredCatalogue?.title || '6 Realms Catalogue'}
-                  fill
-                  className="object-cover"
-                />
+                <span>{config.digital_catalogue_cta || 'VIEW CATALOGUE'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
 
-          {/* Visit Our Gallery Card */}
-          <div className="lg:col-span-7 relative overflow-hidden min-h-[290px] sm:min-h-[320px] flex items-end justify-end p-8 sm:p-12 bg-[#242321] text-[#FAF9F6] art-card-shadow">
-            <Image
-              src={config.visit_image || '/images/home-visit-gallery.jpg'}
-              alt={config.visit_title || 'Visit Our Gallery'}
-              fill
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-l from-[#242321]/85 via-[#242321]/40 to-transparent" />
+          <div className="md:col-span-5 flex justify-center md:justify-end">
+            <Link
+              href="/catalogues"
+              className="block relative aspect-[3/4] w-48 sm:w-60 overflow-hidden shadow-[0_18px_36px_-12px_rgba(36,35,33,0.4)] hover:-translate-y-1 transition-transform bg-[#FAF9F6]"
+            >
+              <Image
+                src={featuredCatalogue?.cover_image || '/images/catalogue-6realms-book.png'}
+                alt={featuredCatalogue?.title || 'Catalogue'}
+                fill
+                className="object-cover"
+              />
+            </Link>
+          </div>
+        </div>
+      </section>
 
-            <div className="relative z-10 text-right space-y-2.5 max-w-xs">
-              <h3 className="font-serif text-3xl sm:text-4xl font-normal text-[#FAF9F6] leading-tight">
-                {config.visit_title || 'Visit Our Gallery'}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#FAF9F6]/85 font-light">
-                {config.visit_subtitle || 'Experience art in person.'}
+      {/* 7. VISIT OUR GALLERY — full-width band */}
+      <section className="relative w-full overflow-hidden min-h-[420px] sm:min-h-[520px] flex items-center justify-end bg-[#242321] text-[#FAF9F6]">
+        <Image
+          src={config.visit_image || '/images/home-visit-gallery.jpg'}
+          alt={config.visit_title || 'Visit Our Gallery'}
+          fill
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-l from-[#242321]/85 via-[#242321]/40 to-transparent" />
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-16 flex justify-end">
+          <div className="text-right space-y-3 max-w-sm">
+            <h3 className="font-serif text-4xl sm:text-5xl font-normal text-[#FAF9F6] leading-tight">
+              {config.visit_title || 'Visit Our Gallery'}
+            </h3>
+            <p className="text-sm text-[#FAF9F6]/85 font-light">
+              {config.visit_subtitle || 'Experience art in person.'}
+            </p>
+            {(settings.address || settings.timings) && (
+              <p className="text-xs text-[#FAF9F6]/70 font-light leading-relaxed">
+                {settings.address && <>Located at {settings.address}.</>}{' '}
+                {settings.timings && <>Open {settings.timings}.</>}
               </p>
-              {(settings.address || settings.timings) && (
-                <p className="text-xs text-[#FAF9F6]/70 font-light leading-relaxed">
-                  {settings.address && <>Located at {settings.address}.</>}{' '}
-                  {settings.timings && <>Open {settings.timings}.</>}
-                </p>
-              )}
-              <div className="pt-3">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#FAF9F6] border-b border-[#FAF9F6]/50 pb-1.5 hover:border-[#FAF9F6] transition-colors"
-                >
-                  <span>{config.visit_cta || 'GET IN TOUCH'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+            )}
+            <div className="pt-3">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#FAF9F6] border-b border-[#FAF9F6]/50 pb-1.5 hover:border-[#FAF9F6] transition-colors"
+              >
+                <span>{config.visit_cta || 'GET IN TOUCH'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>

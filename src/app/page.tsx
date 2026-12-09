@@ -4,7 +4,6 @@ import HomeView from '@/components/home/HomeView';
 import {
   serverGetPreHomeConfig,
   serverGetHomePageConfig,
-  serverGetArtworks,
   serverGetArtists,
   serverGetExhibitions,
   serverGetCatalogues,
@@ -22,14 +21,12 @@ export default async function RootEntryPage() {
 
   const [
     homeConfig,
-    { data: artworks },
     { data: artists },
     { data: exhibitions },
     { data: catalogues },
     settings,
   ] = await Promise.all([
     serverGetHomePageConfig(),
-    serverGetArtworks(),
     serverGetArtists(),
     serverGetExhibitions(),
     serverGetCatalogues(false),
@@ -39,7 +36,6 @@ export default async function RootEntryPage() {
   return (
     <HomeView
       config={homeConfig}
-      artworks={artworks}
       artists={artists}
       exhibitions={exhibitions}
       catalogues={catalogues}

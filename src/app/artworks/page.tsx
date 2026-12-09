@@ -54,29 +54,8 @@ export default function ArtworksPage() {
 
   return (
     <div className="w-full min-h-screen bg-[#FAF9F6] text-[#242321]">
-      {/* 1. HERO HEADER matching Page 4 */}
-      <section className="relative py-20 px-6 max-w-7xl mx-auto border-b border-[#242321]/10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <span className="text-[10px] uppercase tracking-[0.25em] text-[#B88B4A] font-semibold">
-              The Permanent & Exhibition Collection
-            </span>
-            <h1 className="font-serif text-5xl sm:text-6xl text-[#242321] tracking-tight">
-              Artworks
-            </h1>
-            <p className="font-editorial italic text-2xl text-[#242321]/80">
-              Explore our curated collection of contemporary and modern art.
-            </p>
-          </div>
-
-          <div className="hidden md:block">
-            <span className="font-editorial italic text-4xl text-[#B88B4A]/60">Art for tomorrow</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. FILTER & SORT TOOLBAR matching Page 4 */}
-      <section className="sticky top-20 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#242321]/10 py-4 px-6">
+      {/* FILTER & SORT TOOLBAR matching Page 4 */}
+      <section className="sticky top-20 sm:top-24 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#242321]/10 py-4 px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Category Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">

@@ -33,11 +33,14 @@ export default function ExhibitionsClient({ exhibitions }: ExhibitionsClientProp
   const [entrySubmitting, setEntrySubmitting] = useState(false);
   const [entrySubmitted, setEntrySubmitted] = useState(false);
 
+  // Featured box: the running exhibition first (e.g. Pop Verse), otherwise the next upcoming one.
   const current =
-    exhibitions.find((e) => e.status === 'upcoming') ||
     exhibitions.find((e) => e.status === 'current') ||
+    exhibitions.find((e) => e.status === 'upcoming') ||
     exhibitions[0];
-  const upcoming = exhibitions.filter((e) => e.status === 'upcoming' || e.status === 'current');
+  const upcoming = exhibitions.filter(
+    (e) => (e.status === 'upcoming' || e.status === 'current') && e.id !== current?.id
+  );
   const past = exhibitions.filter((e) => e.status === 'past');
 
   const openRegisterModal = (exh: Exhibition) => {
@@ -81,25 +84,7 @@ export default function ExhibitionsClient({ exhibitions }: ExhibitionsClientProp
   return (
     <div className="w-full min-h-screen bg-[#FAF9F6] text-[#242321]">
       {/* 1. HERO HEADER */}
-      <section className="relative py-20 px-6 max-w-7xl mx-auto border-b border-[#242321]/10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div className="space-y-3 max-w-2xl">
-            <span className="text-[10px] uppercase tracking-[0.25em] text-[#B88B4A] font-semibold">
-              Curatorial Calendar
-            </span>
-            <h1 className="font-serif text-5xl sm:text-6xl text-[#242321] tracking-tight">
-              Exhibitions & Events
-            </h1>
-            <p className="font-editorial italic text-2xl text-[#242321]/80">
-              Discover our curated exhibitions, and upcoming events.
-            </p>
-          </div>
-
-          <div className="hidden md:block">
-            <span className="font-editorial italic text-4xl text-[#B88B4A]/60">stories in colour</span>
-          </div>
-        </div>
-
+      <section className="relative pt-12 pb-20 sm:pt-16 px-6 max-w-7xl mx-auto border-b border-[#242321]/10">
         {/* Featured Exhibition Feature Box */}
         {current && (
           <div className="border border-[#242321]/15 bg-[#F0EAE1] p-8 lg:p-12 art-card-shadow grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -125,7 +110,7 @@ export default function ExhibitionsClient({ exhibitions }: ExhibitionsClientProp
             <div className="lg:col-span-6 space-y-6">
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase tracking-[0.2em] text-[#B88B4A] font-semibold">
-                  {current.status === 'upcoming' ? 'Upcoming Event' : 'Featured Exhibition'}
+                  {current.status === 'upcoming' ? 'Upcoming Exhibition' : 'Current Exhibition'}
                 </span>
                 <span className="font-serif text-2xl text-[#242321]">
                   {current.date_end.match(/\d{4}/)?.[0] || '2025'}
@@ -190,11 +175,11 @@ export default function ExhibitionsClient({ exhibitions }: ExhibitionsClientProp
         )}
       </section>
 
-      {/* 2. UPCOMING & ONGOING EVENTS */}
+      {/* 2. UPCOMING EVENTS */}
       {upcoming.length > 0 && (
         <section className="py-20 px-6 max-w-7xl mx-auto w-full">
           <div className="flex items-center justify-between mb-10 pb-3 border-b border-[#242321]/15">
-            <h2 className="font-serif text-3xl text-[#242321]">Ongoing & Upcoming Events</h2>
+            <h2 className="font-serif text-3xl text-[#242321]">Upcoming Events</h2>
             <span className="text-xs uppercase tracking-widest text-[#B88B4A]">Season Preview</span>
           </div>
 

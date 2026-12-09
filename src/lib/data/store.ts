@@ -20,6 +20,8 @@ export const initialPreHomeConfig: PreHomeConfig = {
 };
 
 export const initialHomePageConfig: HomePageConfig = {
+  // Placeholder slides until real carousel images are uploaded in CMS → Home & Pre-Home
+  carousel_images: ['/images/home-hero-gallery.jpg', '/images/home-visit-gallery.jpg'],
   hero_heading: 'Art.\nIn Conversation\nWith Time.',
   hero_subheading: 'a space to discover',
   hero_cta_text: 'EXPLORE ARTWORKS',
